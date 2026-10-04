@@ -2041,11 +2041,452 @@ Leaving the world ends the follow, and the walk, along with every other task.
   and `follow.replanTicks` is what keeps that affordable.
 - Following is not combat. Nothing is attacked, and the walk is only concerned
   with reaching the spot, not with what is standing in the way beyond the normal
-  breaking and placing any route uses.
+  breaking and placing any route uses. To hit what you are following, use
+  [attack](#attack).
 - Only the horizontal offset is a true circle. The spot is placed with the
   game's own sine and cosine on a single angle, so a large
   `follow.offsetDistance` rounds to whole blocks rather than tracing a smooth
   curve.
+
+## attack
+
+Walks to mobs and hits them, either with repeated hits or with a jump and one
+hit part way down. Available as `$attack`, with the aliases `fight` and `hit`.
+
+```
+$attack zombie
+$attack zombie skeleton
+$set attack.mode crit
+$attack spider
+$stop
+```
+
+Attacking has its own settings under `attack`, separate from the `follow`
+settings, so how closely HELM walks behind something and how closely it stands
+to hit something are tuned independently. The two features share the same
+machinery for finding a target and walking to it, but no setting is shared.
+
+### What it attacks
+
+Everything after the command name is read as the names of mobs to attack,
+including spaces. At least one name is needed.
+
+Mob names are the game's own, with or without the `minecraft:` prefix. There is
+no keyword and no mode to pick: the names are mobs, because that is the only
+thing `$attack` accepts.
+
+### Mobs only, never players
+
+This is the one rule that separates `$attack` from `$follow`, and it is
+enforced in three places.
+
+Writing a player name is refused by name, and nothing changes:
+
+```
+$attack Notch
+```
+
+The picker lists mobs and nothing else, so a player cannot be chosen by
+accident in the first place. Typing `$attack` opens a single column of every
+mob in the game with its kind beside it, which is the left column of `$follow`'s
+picker and nothing more. Typing narrows it on any part of the name or the mob's
+kind, and `Tab` or a click writes the highlighted name in. The aliases `fight`
+and `hit` open the same picker.
+
+Matching itself never considers a player. A name is either a mob type or it is
+nothing, so there is no name that can make a player a target.
+
+### What counts as a match
+
+Every tick, HELM goes over the entities the client is currently rendering and
+keeps the ones that match. Something is a candidate when all of the following
+hold:
+
+- it is not the player
+- it is alive, so a mob that is dying is left alone
+- it is a mob whose type was named
+- it is at least `attack.minTargetDistance` blocks away, when that is not `0`
+- it is at most `attack.maxTargetDistance` blocks away, when that is not `0`
+
+Entities the client is not rendering are not considered, exactly as with
+`follow`, so a mob beyond the view distance or in an unloaded chunk is not a
+target.
+
+Which candidate HELM commits to is settled the same way as following, by
+`attack.keepTarget`, `attack.closestOnly` and `attack.ignoreSameKind`. The
+defaults are all off, so the closest match wins.
+
+### Where it stands
+
+The spot HELM wants its feet in, and the radius that counts as having arrived,
+work exactly as they do for following, using `attack.radius`,
+`attack.verticalRadius`, `attack.offsetDistance`, `attack.offsetDirection` and
+`attack.verticalOffset` instead of the `follow` names. The defaults are the same,
+so out of the box HELM walks right up to the mob and stops there.
+
+Once HELM is inside that radius it stops walking and stands still. Standing still
+is not just tidiness: a critical hit needs the sprint to have ended, and the game
+counts you as sprinting for a moment after you let go.
+
+**Two distances, and the gap between them is deliberate.** HELM stops walking at
+`attack.startDistance`, one and a half blocks by default, and a hit may be thrown
+out to `attack.hitDistance`, two and a half blocks.
+
+**Both are measured horizontally, so height does not count.** The vertical gap
+between you and the mob is ignored. A pig two blocks across and three blocks
+below you counts as two blocks away, so you can still hit it from the top of a
+cliff, and a mob on a ledge above you is not treated as miles away. This matches
+how the walk itself measures: `attack.radius` is horizontal and
+`attack.verticalRadius` is the separate vertical allowance, so the standing spot
+and the hitting range agree about what "close" means.
+
+Measuring eye to eye instead would make a pig three blocks below you read as three
+point six blocks, which is far enough to be refused. HELM would then stand on the
+ledge looking at a pig directly beneath it and never swing.
+
+The extra block is not slack for its own sake. A mob never stands perfectly
+still: the gap drifts by tenths as it shifts, and blocks round to whole
+numbers, so the distance HELM arrives at is rarely exactly the distance it aimed
+for. Gating hits on the same number as the walk means a mob sitting at one point
+eight blocks is too far to hit but close enough that HELM has stopped walking, so
+HELM stands there and swings at nothing at all. That is exactly what happened
+before these were two settings.
+
+Walking is stopped by `attack.startDistance` alone, not by the standing radius,
+so HELM never ends up waiting on a block it cannot quite reach.
+
+**The standing radius is capped at the hit distance.** `attack.radius` decides how
+close the feet must be to the spot being aimed for, and the pathfinder stops as
+soon as that spot counts as reached. A radius wider than the distance a hit can
+be thrown from therefore parks HELM somewhere it provably cannot hit: it arrives,
+declares itself done, and stands there swinging at nothing until something moves
+it closer. With the defaults the radius is `3` against a hit distance of `2.5`,
+so it is capped to `2`, which leaves HELM about two blocks off the mob and inside
+its own reach.
+
+Crit mode no longer stands off at a gap. It used to aim for four blocks, which
+put it at the far edge of its own reach throwing swings that mostly did nothing.
+
+### Seeing which mob is next
+
+The mob HELM is currently hitting is drawn with a glowing red outline, so with a
+crowd of sheep it is obvious which one is about to be hit and which one is about
+to be hit next. It is drawn through the game's own outline pass, so it is hidden
+by terrain rather than showing through walls, and it moves and turns with the mob.
+
+`attack.renderTarget` turns it off. The colour is `outline.attackTargetColour`,
+which defaults to a deep red and is changed the same way as every other outline
+colour:
+
+```
+$set outline.attackTargetColour #FF3B30
+$set attack.renderTarget false
+```
+
+Nothing else has an outline on a mob, so there is nothing for it to fight with.
+The outline is only drawn for the mob actually being hit, never for every match
+that was found, which is why a herd does not light up entirely.
+
+### Picking up what it dropped
+
+`attack.collectRemains` is on by default. When the mob dies, HELM remembers
+where it died, walks over everything that lands near that spot, picks it up, and
+only then looks for the next mob. So killing a mob leads to its drops being
+collected rather than left on the floor.
+
+Drops appear a moment after the death rather than instantly, so HELM waits for
+them instead of deciding there was nothing to collect. Anything within about two
+and a half blocks of where the mob fell, and within four blocks up or down, is
+treated as its remains. That is close enough to catch the drops, including the
+ones that scatter from a kill in the air, without wandering off after something
+that was never that mob's.
+
+Collection is walking over the item, exactly as farming collects a dropped crop,
+so it obeys the same `attack.breakBlocks` and `attack.placeBlocks` settings. A
+remaining that cannot be walked to is given up on rather than stalling the
+attack, and the attack carries on.
+
+While collecting, HELM is not hitting anything. The mob that died is gone and the
+next one is not engaged until the drops are dealt with, so a herd is killed one
+mob at a time with the meat actually being picked up.
+
+Turning `attack.collectRemains` off skips all of this and goes straight back to
+fighting the moment a mob dies, which is what you want when you would rather
+stay on the mob in front of you than go and fetch its drops.
+
+```
+$set attack.collectRemains false
+```
+
+### Looking at the mob
+
+`attack.lookAtTarget` is on by default. Once the mob is within
+`attack.lookDistance`, six blocks by default, your view turns onto it and stays
+there. Setting `attack.lookDistance` to `0` turns your view onto the mob from
+whatever distance it was picked up at.
+
+**There is only ever one aim.** The mob aim goes into the same slot the
+pathfinder uses for the step it is walking, so the two cannot fight over the
+camera: whichever is asking this tick is the aim, and there is nothing to
+oscillate between. An earlier version turned your view onto the mob from a
+separate override that the walk knew nothing about, and that fought visibly
+whenever a block was in the way. That override is gone.
+
+Because there is one aim, walking towards the mob and looking at the mob are
+almost the same direction, which is why nothing flickers in practice. The one
+case where they genuinely differ is a route that has to detour, or a step that
+breaks or places a block, and there the pathfinder's aim wins that tick.
+
+The aim is a point about `attack` fraction of the way up the mob's body rather
+than its eyes, which sits closer to the middle of what you are hitting and stays
+put when the mob's head turns.
+
+It does not affect whether a hit lands. A hit is thrown at a chosen mob by
+identity rather than aimed down the crosshair, so the mob can be hit even while
+you are visibly looking somewhere else. The aiming is so that what you see
+matches what HELM is doing, not to make the hit work.
+
+`attack.maxLookPitch` caps how far the view tilts up or down, so a mob directly
+overhead or underfoot does not flip the view past vertical. It defaults to `80`
+degrees and only matters while `attack.lookAtTarget` is on.
+
+```
+$set attack.lookDistance 4.5
+$set attack.maxLookPitch 60
+$set attack.lookAtTarget false
+```
+
+Turning it off leaves the view entirely yours, which is what you want if you are
+watching something else while HELM fights.
+
+### The weapon in your hand
+
+`attack.autoWeapon` is on by default. HELM keeps the best thing for hitting in
+the main hand, and a sword always wins over an axe, because a sword hits harder
+and faster here. Anything else is put away.
+
+A sword or axe already on the hotbar is selected straight away. One further back
+is moved into the first hotbar slot, exactly the way a mining tool is fetched, so
+that needs `movement.allowInventory` on; with it off only the hotbar is searched.
+
+The search only runs while you are **not** already holding a sword or an axe, so
+once the right thing is in your hand there is no per tick cost and no slot
+flicker. It runs again if you swap away from a weapon yourself, so dropping a
+sword mid fight and having HELM pick it back up is not a fight.
+
+With neither carried, HELM hits with whatever is in hand and logs that it found
+nothing better, rather than swinging at the mob with an empty slot.
+
+### Spam mode
+
+Spam is the default and the simpler of the two. Every `attack.intervalMillis`,
+two hundred milliseconds to start with, HELM throws one hit at the current mob.
+Ten ticks is five hits a second.
+
+The interval is in milliseconds rather than ticks so it can be set to a round
+number of milliseconds without thinking about the tick rate. It is measured
+against the real clock, not counted in ticks, so a lag spike does not queue up a
+burst of hits when it recovers.
+
+Two things gate a hit, and both exist because the game would reject it anyway.
+
+**Reach.** The game measures reach from your eyes to the nearest point of the
+mob's hitbox, not eye to eye, and the server allows a generous margin on top of
+the nominal three blocks. `attack.hitDistance` is HELM's own horizontal limit,
+which exists so HELM does not swing its arm at something it cannot possibly hit.
+Its default of `2.5` is well inside what the server accepts, which is the point:
+fighting from further out looks like it is working and then quietly is not.
+
+**The item in your hand.** Some items cannot be used to attack at all, and the
+game refuses both client and server side for those. HELM checks the same
+conditions the game does before throwing a hit, so an item that cannot attack
+produces silence rather than a stream of rejected swings.
+
+A hit also resets the game's attack cooldown, exactly as pressing the mouse
+button does. That matters for damage: the game's attack speed is four attacks
+a second, so a hit only counts at full strength once five ticks have passed
+since the last one. The default interval of ten ticks is comfortably past that,
+so every hit lands at full strength. Pushing the interval below `100`
+milliseconds trades damage for frequency, and is usually a loss.
+
+### Crit mode
+
+Crit throws a single hit from part way down a jump, which the game counts as a
+critical hit and rewards with half again as much damage. Setting
+`attack.mode` to `crit` switches to it, and the switch takes effect on the next
+tick, so it can be changed mid-attack.
+
+Each hop runs the same four steps:
+
+1. Stand still, which ends any walk or search in progress.
+2. Wait until the mob is within `attack.hitDistance`, measured horizontally.
+3. Jump.
+4. While falling, throw exactly one hit, then wait to land and start again.
+
+The jump is applied the way the game applies it when you press the key, by giving
+the player its own jump impulse. It is not a simulated key press, so it does not
+depend on which input object happens to be installed this tick, and it cannot be
+swallowed by the walk. The jump key is not held: the impulse is the whole jump.
+
+**Crit mode needs room above, and pathing goes and finds it.** A jump under a low
+ceiling barely lifts you, so the fall never gets deep enough to throw the hit
+from and the hop is wasted. Crit mode therefore refuses to *stand* somewhere it
+could not jump, not merely refuse to jump there.
+
+Each tick it looks for a column within two blocks of the spot it would otherwise
+aim for that has three blocks of clear air above it. If one is found, the goal
+HELM pathfinds to is moved onto it and is then only considered reached on a block
+that actually has the headroom, so the walk itself cannot finish under a canopy.
+Standing still is held off until both are true: close enough to hit, *and*
+standing somewhere with room. That combination is what makes HELM keep walking
+until it is somewhere it can actually crit from, rather than stopping at the
+first block that happens to be in range.
+
+The headroom is re-checked every tick rather than remembered, so the moment the
+canopy shifts or the mob walks out from under it, HELM starts criting without
+anything needing restarting, and it never spends a hop bumping its head on
+leaves.
+
+If nothing within two blocks has room at all, HELM stops asking for it, walks to
+melee range and fights normally, and logs why it is not criting. It does not keep
+searching for a spot that does not exist.
+
+Three blocks is what a jump actually needs: you are `1.8` tall and a jump lifts
+you about `1.25`, so your head passes just over three blocks above your feet.
+Under a roof lower than that crit mode cannot work. Spam mode is unaffected,
+since it never jumps.
+
+The fall is measured **from the top of the jump, not from where it started.**
+That distinction is the difference between crits landing and crits never
+happening. A jump rises about a block and a quarter before it starts to come
+down, so measuring from the take off point means waiting until you are nearly
+back at the height you left the ground from, right before landing, and by then
+the game no longer counts you as falling. Measuring from the highest point
+reached means `attack.critFallDrop` lands genuinely part way down.
+
+`attack.critFallDrop` is how far below that high point the hit is thrown. The
+default `0.6` is a little under half way down an ordinary jump: far enough that
+the game counts you as falling, and still well clear of the ground. Setting it
+to `0` throws the hit the instant you start to descend, which is an ordinary hit
+and not a critical one at all.
+
+Reaching `attack.critFallDrop` ends the hop whether or not the hit is thrown,
+so there is at most one hit per jump and never a second one thrown late.
+
+One hit per hop is deliberate. The game only counts you as falling for a moment
+at a time, and a second hit thrown later in the same fall is either not a
+critical hit or lands after you have already touched the ground. So HELM waits
+for the landing and starts again, which is also why crit mode is roughly one
+hit per second rather than five.
+
+If the mob has run past `attack.hitDistance` by the time the hit is due, the hop
+is finished without a hit rather than thrown at something out of range. That is
+logged, and with the defaults it only happens to a mob that leaps backwards
+mid-jump.
+
+### Nothing to attack
+
+Identical to following. A mob that has stepped out of range does not end the
+attack straight away. HELM keeps running for `attack.waitTicks`, twenty ticks by
+default, in case it is only briefly out of sight. When that runs out HELM says
+`Nothing left to attack.` and stops itself, so the command has to be typed
+again.
+
+`attack.maxTargetDistance` is what most often causes this. It is a hard cut-off
+rather than a hint, so a mob that walks out of range ends the attack even though
+it is still visible.
+
+### When no path exists
+
+Identical to following. If a search finds no walkable way to the spot, HELM
+waits `attack.retryTicks` and searches again, so a mob across a chasm or inside
+a building HELM cannot path into does not end the attack and does not start a
+search every tick while it waits.
+
+### Getting there
+
+`attack.sprint`, `attack.breakBlocks` and `attack.placeBlocks` decide what HELM
+is allowed to do on the way, and all three only ever narrow what
+[movement](#movement) already allows:
+
+| Setting | Off means |
+| --- | --- |
+| `attack.sprint` | HELM walks rather than sprints towards the mob |
+| `attack.breakBlocks` | A block in the way ends the search instead of being mined |
+| `attack.placeBlocks` | A gap ends the search instead of being bridged |
+
+Sprinting is worth thinking about in crit mode. A critical hit needs you to not
+be sprinting, which is why HELM stands still before jumping. But the game keeps
+you sprinting for a moment after you stop, so a mob that walks into the window
+while HELM is still shedding momentum makes the first hop or two land as
+ordinary hits. They are not wasted, because the next hop happens after a
+landing and by then the sprint is long gone.
+
+### Interaction with other features
+
+`$attack` drives HELM for as long as it lasts. Starting another walk or look,
+`$follow`, `$farm`, `$mine`, or a macro each end the attack first, because each
+of those needs control of where the player goes or which way they face, and
+attacking has both. `$stop` ends the attack on its own and says
+`Attacking stopped.` when the attack was the only thing running.
+
+Attacking ends by itself only when nothing has matched for `attack.waitTicks`.
+It does not end when the mob dies: a dead mob stops matching and the attack runs
+out its wait like anything else that has gone.
+
+Changing `attack.mode` mid-attack is safe and takes effect on the next tick.
+Switching from crit to spam while part way through a hop abandons that hop
+without a hit. Switching the other way starts standing off at the crit gap, so
+there is one re-route's worth of walking before the first crit.
+
+Leaving the world ends the attack, and the walk, along with every other task.
+
+### Known limitations
+
+- Only entities the client is rendering are considered. There is no way to
+  attack a mob beyond the view distance or in an unloaded chunk.
+- HELM never chooses which mob to hit by looking at it. The target is decided
+  by the target settings and by distance, and the hit is thrown at whatever that
+  produced, so the crosshair is not what decides the outcome.
+- The mob can be hit even when it has walked behind something, because the hit
+  is aimed by identity rather than by line of sight. Whether it lands is then up
+  to the server.
+- Crit mode cannot crit anything the game will not count as falling: in water, on
+  a ladder or vine, while riding, or while the server considers you sprinting.
+  The hop still happens and an ordinary hit still lands.
+- Only one hit is thrown per jump, so crit mode is far slower than spam by
+  design. It is not a way to hit faster.
+- A critical hit is worth half again as much damage, not more than that, and
+  the game's attack cooldown still applies, so crit mode trades frequency for
+  damage rather than adding both.
+- Distances are horizontal, so a mob directly below or above HELM is treated as
+  close. The game still measures its own reach in three dimensions, so a hit at
+  the far end of that horizontal range is the one most likely to be refused when
+  the height difference is large.
+- Remaining drops are matched to a mob by where it died, not by any record of
+  what it actually dropped, since the client is never told that. Two mobs killed
+  within about two and a half blocks of each other can therefore have each other's
+  drops attributed to them, and a drop thrown clear by an explosion is likely to
+  be left behind.
+- HELM stands still on a drop waiting for it to be picked up rather than sweeping
+  it in, so a remaining sitting somewhere it cannot quite stand on it will be
+  waited on until the collection window runs out.
+- `attack.radius` only shapes where the pathfinder aims, and is capped at
+  `attack.hitDistance` so it can never park HELM out of reach. Walking actually
+  stops at `attack.startDistance`, so a radius well inside that leaves HELM
+  standing wherever it happened to be when the distance was met.
+- Setting `attack.hitDistance` equal to `attack.startDistance` reintroduces the
+  gap between walking and hitting described above, and HELM will stand still
+  failing to hit anything.
+- Because the mob aim shares the pathfinder's single aim slot, a step that has to
+  break or place a block, or a detour in the route, aims at that instead for that
+  tick. Leaving `attack.breakBlocks` and `attack.placeBlocks` off avoids it.
+- A jump that never leaves the ground, because something is in the way above,
+  is given up on after ten ticks and retried, rather than waiting forever.
+- Crit mode needs three blocks of air above it, and only looks two blocks either
+  way for a column that has it. Under a dense canopy, a tunnel or a low ceiling
+  it fights but does not crit, and says so in the log. A mob in the middle of
+  thick forest may have nowhere clear within that distance.
 
 ## inventory
 

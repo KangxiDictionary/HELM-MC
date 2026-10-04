@@ -8,6 +8,7 @@ public final class OutlineSettings extends SettingSection {
     public static final String CROP_COLOUR = "outline.cropColour";
     public static final String DROP_COLOUR = "outline.dropColour";
     public static final String TARGET_COLOUR = "outline.targetColour";
+    public static final String ATTACK_COLOUR = "outline.attackTargetColour";
 
     public OutlineSettings() {
         flag(ENABLED, "Silhouette outlines",
@@ -23,6 +24,8 @@ public final class OutlineSettings extends SettingSection {
         colour(TARGET_COLOUR, "Target outline colour",
                 "Colour of the outline around the blocks a mining job is working through.",
                 0xE0C24C);
+        colour(ATTACK_COLOUR, "Attack target outline colour",
+                "Colour of the outline around the mob HELM is currently hitting.", 0xE03030);
     }
 
     public boolean enabled() {
@@ -47,5 +50,9 @@ public final class OutlineSettings extends SettingSection {
 
     public int targetColour() {
         return tint(TARGET_COLOUR);
+    }
+
+    public int attackColour() {
+        return tint(ATTACK_COLOUR);
     }
 }

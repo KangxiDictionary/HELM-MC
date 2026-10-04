@@ -2,6 +2,7 @@ package dev.helm.command.popup;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import dev.helm.setting.SettingCatalogue;
 import dev.helm.setting.SettingKind;
@@ -24,18 +25,38 @@ public final class SettingPicker {
         if (entry == null) {
             return built;
         }
+        String typed = partial == null ? "" : partial.trim().toLowerCase(Locale.ROOT);
         for (String candidate : candidates(entry)) {
-            built.add(new PopupRow(candidate, "", 0, candidate));
+            if (typed.isEmpty() || candidate.toLowerCase(Locale.ROOT).contains(typed)) {
+                built.add(new PopupRow(candidate, "", 0, candidate));
+            }
         }
         return built;
     }
 
     public static List<String> candidates(SettingCatalogue.Entry entry) {
-        if (entry.kind() != SettingKind.BOOLEAN) {
+        if (entry.kind() == SettingKind.BOOLEAN) {
+            boolean on = Boolean.TRUE.equals(entry.value());
+            return on ? List.of("false", "true") : List.of("true", "false");
+        }
+        List<String> offered = entry.offered();
+        if (offered.isEmpty()) {
             return List.of(entry.shown());
         }
-        boolean on = Boolean.TRUE.equals(entry.value());
-        return on ? List.of("false", "true") : List.of("true", "false");
+        return reordered(offered, entry.shown());
+    }
+
+    private static List<String> reordered(List<String> offered, String current) {
+        List<String> ordered = new ArrayList<>();
+        for (String candidate : offered) {
+            if (!candidate.equals(current)) {
+                ordered.add(candidate);
+            }
+        }
+        if (!ordered.contains(current)) {
+            ordered.add(current);
+        }
+        return List.copyOf(ordered);
     }
 
     public static List<String> details(PopupRow row) {

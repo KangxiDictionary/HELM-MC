@@ -35,6 +35,8 @@ public final class MacroController {
     public void start(MacroDocument document, CommandOutput output) {
         FarmTask.instance().stop();
         dev.helm.mine.MineTask.instance().stop();
+        dev.helm.follow.FollowTask.instance().stop();
+        dev.helm.attack.AttackTask.instance().stop();
         runner = new MacroRunner(document);
         this.output = output;
         output.feedback(CommandFeedback.success("Started macro: " + document.name()));

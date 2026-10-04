@@ -11,13 +11,22 @@
 - `autolookat` and `autolookathere` commands locking the camera to an angle until stopped
 - `mine` command searching for blocks and mining them until they run out
 - `follow` command walking after a player, a mob, or a named entity type
+- `attack` command walking to mobs and hitting them
+- Attack `spam` mode throwing a hit on a fixed millisecond interval
+- Attack `crit` mode jumping at the mob and hitting it once part way down for the critical damage bonus
+- Attacking walking right up to the mob and only starting to hit from close range, so every swing lands
+- Attacking drawing a red glowing outline around the mob it is currently hitting
+- Attacking picking up what a killed mob dropped before moving on to the next one
+- Attacking holding the best weapon, preferring a sword over an axe, and fetching one from the inventory
+- Attacking turning your view onto the mob through the same aim the walk uses, so the camera never fights
+- Attacking refusing player names, and only lists mobs in its picker
 - `farm` command harvesting ripe crops, replanting the empty ground and picking up the drops
 - Farm waiting on a field instead of giving up when the last ripe crop is taken
 - Farm planting aiming at the nearest reachable spot on the soil's top face
 - Farm swimming across water to collect a crop drop that landed in it
 
 - `allowInventory` setting fetching tools, placement blocks and farm supplies from the whole inventory, with slots 0 and 8 kept stocked
-- `stop` command cancelling a walk, a search, a macro, an anchor, a locked angle, a farm, a mine and a follow at once
+- `stop` command cancelling a walk, a search, a macro, an anchor, a locked angle, a farm, a mine, a follow and an attack at once
 - Walking to a goal as a journey, searching again from wherever a route ran out
 - Steady walking over farmland and other short blocks, without jumping at every crop
 - Swimming up through water to reach something, instead of building towards it
@@ -49,5 +58,6 @@
 - `$exitEditMode` to close the editor, as `$exit`, `$stopEdit` or `$exitEdit`
 - Two column editing popup: macro syntaxes on the left, macro tools on the right
 - Two column picker for `follow`: every mob in the game on the left, players in the world on the right
+- Mobs-only picker for `attack`
 - Editing popup in the game's own popup style, which replaces it rather than stacking on it
 - Editing popup filtering, keyboard navigation, click to apply and screen fitting

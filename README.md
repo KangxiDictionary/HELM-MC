@@ -109,6 +109,7 @@ $help
 | `$autogotohere` | Hold the block you are standing in |
 | `$autolookat <pitch>/<yaw>` | Lock the camera to an angle |
 | `$autolookathere` | Lock the angle you are facing now |
+| `$attack <mobs>...` | Walk to mobs and hit them |
 | `$stop` | Stop walking, macros, anchors and locked angles |
 | `$set` | Open the settings picker |
 | `$set <name> [<value>]` | Show or change one setting |
@@ -185,6 +186,7 @@ something.
 | --- | --- |
 | `access` | Reaching into the game where no accessor exists yet |
 | `aim` | Where the body is pointed, and whether the camera is free |
+| `attack` | Choosing a mob to hit and throwing the hit at it |
 | `command` | Command declaration, parsing, execution and dispatch |
 | `control` | What the player is pressing |
 | `diag` | The session log and its formatting |

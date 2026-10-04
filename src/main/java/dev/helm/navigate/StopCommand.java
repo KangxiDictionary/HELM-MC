@@ -1,6 +1,7 @@
 package dev.helm.navigate;
 
 import dev.helm.aim.LookController;
+import dev.helm.attack.AttackTask;
 import dev.helm.command.Command;
 import dev.helm.command.CommandResult;
 import dev.helm.farm.FarmTask;
@@ -25,6 +26,7 @@ public final class StopCommand {
             boolean farm = FarmTask.instance().running();
             boolean mining = MineTask.instance().running();
             boolean following = FollowTask.instance().running();
+            boolean attacking = AttackTask.instance().running();
 
             agent.pilot().halt();
             agent.pilot().forgetObjective();
@@ -42,6 +44,9 @@ public final class StopCommand {
             if (following) {
                 FollowTask.instance().stop();
             }
+            if (attacking) {
+                AttackTask.instance().stop();
+            }
 
             StringBuilder what = new StringBuilder();
             append(what, searching || walking || anchored, "Walking stopped");
@@ -50,6 +55,7 @@ public final class StopCommand {
             append(what, farm, "Farming stopped");
             append(what, mining, "Mining stopped");
             append(what, following, "Following stopped");
+            append(what, attacking, "Attacking stopped");
             if (what.isEmpty()) {
                 ClientNotice.warn("Nothing to stop.");
                 return CommandResult.FAILURE;

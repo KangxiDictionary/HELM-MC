@@ -187,7 +187,7 @@ public abstract class MixinChatScreen {
         }
         List<PopupRow> offered = switch (mode) {
             case INPUTS -> PopupRows.inputs();
-            case SETTINGS, VALUES, BLOCKS, TARGETS -> PopupGate.rows(value, cursor);
+            case SETTINGS, VALUES, BLOCKS, TARGETS, MOBS -> PopupGate.rows(value, cursor);
             default -> PopupRows.build();
         };
         helmDetail = mode == Mode.SETTINGS;

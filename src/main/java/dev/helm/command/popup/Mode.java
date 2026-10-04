@@ -8,5 +8,6 @@ public enum Mode {
     SETTINGS,
     VALUES,
     BLOCKS,
-    TARGETS
+    TARGETS,
+    MOBS
 }

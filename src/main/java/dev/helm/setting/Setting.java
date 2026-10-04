@@ -1,5 +1,6 @@
 package dev.helm.setting;
 
+import java.util.List;
 import java.util.Locale;
 
 public final class Setting<T> {
@@ -12,6 +13,7 @@ public final class Setting<T> {
     private final T minimum;
     private final T maximum;
 
+    private List<String> offered = List.of();
     private T value;
 
     public Setting(String key, String label, String detail, T initial, SettingKind kind,
@@ -50,6 +52,15 @@ public final class Setting<T> {
 
     public static Setting<Integer> colour(String key, String label, String detail, int initial) {
         return new Setting<>(key, label, detail, initial, SettingKind.COLOUR, 0, 0xFFFFFF);
+    }
+
+    public Setting<T> offering(List<String> values) {
+        this.offered = values == null ? List.of() : List.copyOf(values);
+        return this;
+    }
+
+    public List<String> offered() {
+        return offered;
     }
 
     public String key() {

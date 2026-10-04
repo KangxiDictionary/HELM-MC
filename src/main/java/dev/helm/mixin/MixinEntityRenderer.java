@@ -8,18 +8,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import dev.helm.outline.ItemSilhouette;
+import dev.helm.outline.EntitySilhouette;
 
 @Mixin(EntityRenderer.class)
 public abstract class MixinEntityRenderer {
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void helmOutlineWantedItems(Entity entity, EntityRenderState state,
-                                         float partialTicks, CallbackInfo callback) {
+    private void helmOutlineWantedEntities(Entity entity, EntityRenderState state,
+                                           float partialTicks, CallbackInfo callback) {
         if (state.outlineColor != 0) {
             return;
         }
-        int colour = ItemSilhouette.colourOf(entity);
+        int colour = EntitySilhouette.colourOf(entity);
         if (colour != 0) {
             state.outlineColor = colour;
         }

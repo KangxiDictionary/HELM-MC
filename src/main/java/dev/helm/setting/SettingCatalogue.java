@@ -28,6 +28,10 @@ public final class SettingCatalogue {
             return setting.kind();
         }
 
+        public List<String> offered() {
+            return setting.offered();
+        }
+
         public boolean isDefault() {
             Object initial = setting.initial();
             return initial == null ? value() == null : initial.equals(value());

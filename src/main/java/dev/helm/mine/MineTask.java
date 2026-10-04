@@ -82,6 +82,7 @@ public final class MineTask {
         }
         FarmTask.instance().stop();
         dev.helm.follow.FollowTask.instance().stop();
+        dev.helm.attack.AttackTask.instance().stop();
         job = new MineJob(filter, wanted, rawRequest);
         Trace.instance().barrier("mine");
         Trace.instance().event("mine", "mining " + filter.describe()

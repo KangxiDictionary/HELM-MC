@@ -10,6 +10,7 @@ import net.minecraft.client.player.LocalPlayer;
 import dev.helm.aim.Aim;
 import dev.helm.aim.Aiming;
 import dev.helm.aim.LookController;
+import dev.helm.attack.AttackTask;
 import dev.helm.diag.Trace;
 import dev.helm.farm.FarmTask;
 import dev.helm.follow.standing.StandingGoal;
@@ -59,6 +60,7 @@ public final class FollowTask {
     public void start(FollowSubject wanted) {
         MineTask.instance().stop();
         FarmTask.instance().stop();
+        AttackTask.instance().stop();
         NavigatorAgent.instance().pilot().forgetObjective();
         subject = wanted;
         held = null;
@@ -94,7 +96,7 @@ public final class FollowTask {
         }
 
         FollowSettings settings = Settings.holder().follow();
-        List<Target> targets = TargetWatch.scan(level, player, wanted, settings);
+        List<Target> targets = TargetWatch.scan(level, player, wanted::matches, settings);
         if (targets.isEmpty()) {
             nothingMatched(wanted, settings);
             return;

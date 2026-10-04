@@ -96,6 +96,7 @@ public final class AutoCommands {
         FarmTask.instance().stop();
         dev.helm.mine.MineTask.instance().stop();
         dev.helm.follow.FollowTask.instance().stop();
+        dev.helm.attack.AttackTask.instance().stop();
 
         Objective target = Objective.at(x, y, z);
         agent.pilot().anchorAt(target);
@@ -121,6 +122,7 @@ public final class AutoCommands {
         FarmTask.instance().stop();
         dev.helm.mine.MineTask.instance().stop();
         dev.helm.follow.FollowTask.instance().stop();
+        dev.helm.attack.AttackTask.instance().stop();
         LookController.instance().hold(new Aim(yaw, pitch));
         Trace.instance().barrier("autolookat");
         Trace.instance().event("look", "holding " + shown

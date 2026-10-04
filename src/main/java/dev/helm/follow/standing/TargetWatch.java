@@ -2,36 +2,34 @@ package dev.helm.follow.standing;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
-
-import dev.helm.follow.subject.FollowSubject;
-import dev.helm.setting.FollowSettings;
 
 public final class TargetWatch {
 
     private TargetWatch() {
     }
 
-    public static List<Target> scan(ClientLevel level, LocalPlayer player, FollowSubject subject,
-                                    FollowSettings settings) {
+    public static List<Target> scan(ClientLevel level, LocalPlayer player,
+                                    Predicate<Entity> wanted, TargetChoice choice) {
         List<Target> found = new ArrayList<>();
-        if (level == null || player == null || subject == null) {
+        if (level == null || player == null || wanted == null) {
             return found;
         }
-        int nearest = settings.minTargetDistance();
+        int nearest = choice.minTargetDistance();
         int nearLimit = nearest <= 0 ? 0 : nearest * nearest;
-        int farLimit = settings.maxTargetDistance() <= 0
+        int farLimit = choice.maxTargetDistance() <= 0
                 ? Integer.MAX_VALUE
-                : settings.maxTargetDistance() * settings.maxTargetDistance();
+                : choice.maxTargetDistance() * choice.maxTargetDistance();
         for (Entity entity : level.entitiesForRendering()) {
             double between = player.distanceToSqr(entity);
             if (between < nearLimit || between > farLimit) {
                 continue;
             }
-            if (!eligible(entity, player, subject)) {
+            if (!eligible(entity, player, wanted)) {
                 continue;
             }
             found.add(Target.of(entity, player.distanceTo(entity)));
@@ -51,12 +49,12 @@ public final class TargetWatch {
         return closest(narrowed);
     }
 
-    public static List<Target> narrowed(List<Target> targets, Target held, FollowSettings settings) {
+    public static List<Target> narrowed(List<Target> targets, Target held, TargetChoice choice) {
         List<Target> wanted = new ArrayList<>(targets);
-        if (held != null && settings.ignoreSameKind()) {
+        if (held != null && choice.ignoreSameKind()) {
             wanted.removeIf(target -> target != held && target.sameKindAs(held));
         }
-        if (settings.closestOnly()) {
+        if (choice.closestOnly()) {
             Target closest = closest(wanted);
             return closest == null ? wanted : List.of(closest);
         }
@@ -73,10 +71,10 @@ public final class TargetWatch {
         return best;
     }
 
-    private static boolean eligible(Entity entity, LocalPlayer player, FollowSubject subject) {
+    private static boolean eligible(Entity entity, LocalPlayer player, Predicate<Entity> wanted) {
         if (entity == null || !entity.isAlive() || entity == player) {
             return false;
         }
-        return subject.matches(entity);
+        return wanted.test(entity);
     }
 }

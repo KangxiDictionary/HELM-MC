@@ -13,6 +13,7 @@ public final class PopupGate {
     private static final String MACRO = "macro";
     private static final String SET = "set";
     private static final String FOLLOW = "follow";
+    private static final String ATTACK = "attack";
 
     private PopupGate() {
     }
@@ -22,6 +23,9 @@ public final class PopupGate {
             return true;
         }
         if (pickingTarget(chatValue)) {
+            return true;
+        }
+        if (pickingMob(chatValue)) {
             return true;
         }
         if (!MacroEditing.isActive()) {
@@ -47,6 +51,14 @@ public final class PopupGate {
     }
 
     public static boolean pickingTarget(String chatValue) {
+        return opensFor(chatValue, FOLLOW);
+    }
+
+    public static boolean pickingMob(String chatValue) {
+        return opensFor(chatValue, ATTACK);
+    }
+
+    private static boolean opensFor(String chatValue, String wanted) {
         if (!DollarPrefix.isCommand(chatValue)) {
             return false;
         }
@@ -55,12 +67,15 @@ public final class PopupGate {
             return false;
         }
         var found = dev.helm.command.CommandTree.instance().root(words.get(0));
-        return found.isPresent() && found.get().name().equalsIgnoreCase(FOLLOW);
+        return found.isPresent() && found.get().name().equalsIgnoreCase(wanted);
     }
 
     public static Mode mode(String chatValue, int cursor) {
         if (pickingTarget(chatValue)) {
             return Mode.TARGETS;
+        }
+        if (pickingMob(chatValue)) {
+            return Mode.MOBS;
         }
         if (mentionsSetting(chatValue)) {
             SettingCatalogue.Entry entry = namedSetting(chatValue, cursor);
@@ -113,6 +128,9 @@ public final class PopupGate {
         }
         if (mode == Mode.TARGETS) {
             return TargetPicker.rows(partial(chatValue, cursor));
+        }
+        if (mode == Mode.MOBS) {
+            return MobPicker.rows(partial(chatValue, cursor));
         }
         if (mode == Mode.BLOCKS) {
             if (mentionsSetting(chatValue)) {

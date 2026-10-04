@@ -1,6 +1,9 @@
 package dev.helm.setting;
 
-public final class FollowSettings extends SettingSection {
+import dev.helm.follow.standing.StandingRules;
+import dev.helm.follow.standing.TargetChoice;
+
+public final class FollowSettings extends SettingSection implements TargetChoice, StandingRules {
 
     public static final String RADIUS = "follow.radius";
     public static final String VERTICAL_RADIUS = "follow.verticalRadius";

@@ -1,7 +1,7 @@
 # Settings
 
 Every part of HELM that can be changed is a setting. Settings are grouped into
-eight sections, and the name of a setting is its section, a dot, and the name
+nine sections, and the name of a setting is its section, a dot, and the name
 inside it.
 
 | Section | Covers |
@@ -13,6 +13,7 @@ inside it.
 | `cache` | Remembering chunks that are no longer loaded |
 | `farm` | What `$farm` harvests, replants and sweeps for |
 | `follow` | What `$follow` walks after, and how close it stands |
+| `attack` | How `$attack` hits mobs, and where it stands to hit them |
 | `outline` | The glowing silhouettes drawn around blocks and dropped items |
 
 ## Reading and changing
@@ -538,6 +539,217 @@ level, `90` allows looking straight up or down.
 See [FULLYEXPLAINEDFEATURES.md](FULLYEXPLAINEDFEATURES.md) for how following
 behaves tick by tick.
 
+## attack
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `attack.mode` | `spam` | `spam` for repeated hits, `crit` for a jump and one mid fall hit |
+| `attack.intervalMillis` | `200` | Milliseconds between hits in `spam` mode |
+| `attack.startDistance` | `1.5` | How close the mob must be, measured horizontally, before HELM stops walking |
+| `attack.hitDistance` | `2.5` | The furthest a hit is thrown from, measured horizontally |
+| `attack.critFallDrop` | `0.6` | How far below the take off point the `crit` hit lands |
+| `attack.radius` | `3` | Blocks across from the spot that count as having arrived |
+| `attack.verticalRadius` | `2` | Blocks up or down from the spot that count as having arrived |
+| `attack.offsetDistance` | `0.0` | Stand this far from the mob instead of on it |
+| `attack.offsetDirection` | `0.0` | Which side of the mob that offset sits on, in degrees |
+| `attack.verticalOffset` | `0.0` | How far up or down from the mob the spot sits |
+| `attack.maxTargetDistance` | `0` | Ignore mobs further than this, `0` has no limit |
+| `attack.minTargetDistance` | `0` | Ignore mobs nearer than this, `0` has no minimum |
+| `attack.waitTicks` | `20` | Ticks to keep waiting when nothing matches |
+| `attack.retryTicks` | `20` | Ticks to wait before looking again after no path was found |
+| `attack.replanTicks` | `2` | Ticks to wait after the mob moves before searching again |
+| `attack.holdWhenClose` | `true` | Stand still once arrived instead of shuffling |
+| `attack.sprint` | `true` | Allow sprinting on the way to the mob |
+| `attack.breakBlocks` | `true` | Allow breaking blocks that stand in the way |
+| `attack.placeBlocks` | `true` | Allow placing blocks to bridge a gap on the way |
+| `attack.keepTarget` | `false` | Stay on the mob already being attacked |
+| `attack.closestOnly` | `false` | Work towards the single closest match only |
+| `attack.ignoreSameKind` | `false` | Skip closer matches of the kind already being attacked |
+| `attack.lookAtTarget` | `true` | Turn your own view onto the mob once it is close |
+| `attack.lookDistance` | `6.0` | How close the mob must be before your view turns onto it, `0` is always |
+| `attack.autoWeapon` | `true` | Hold the best weapon, preferring a sword over an axe |
+| `attack.renderTarget` | `true` | Outline the mob HELM is currently hitting |
+| `attack.collectRemains` | `true` | Pick up what a killed mob dropped before moving on |
+| `attack.maxLookPitch` | `80.0` | How far up or down the camera may tilt while watching |
+
+### Mode
+
+`attack.mode` is the one setting that changes what `$attack` fundamentally does.
+It takes one word, `spam` or `crit`, and anything else falls back to `spam`.
+
+Typing `$set attack.mode` and pressing `Tab` offers both words, with the one
+that is not currently set first, so the first suggestion switches you over.
+
+```
+$set attack.mode crit
+$set attack.mode spam
+```
+
+Changing it takes effect on the next tick, so it can be switched while an
+attack is already running.
+
+### Spam
+
+`attack.intervalMillis` is how many milliseconds pass between hits. The default
+`200` is ten ticks, which is five hits a second.
+
+The game's own attack speed is four attacks a second, so a hit only counts at
+full strength once five ticks have passed since the last one. Any interval of
+`100` or more therefore lands every hit at full strength, and anything under
+that trades damage for frequency. The lowest it goes is `20`, which is far past
+anything useful.
+
+### Where it fights from
+
+These two are deliberately different numbers and both matter, and both are
+measured **horizontally**.
+
+`attack.startDistance` is when HELM **stops walking**. One and a half blocks by
+default, so HELM walks right up to the mob before it starts fighting.
+
+`attack.hitDistance` is how far a hit may be **thrown**, two and a half blocks by
+default. Anything nearer than that gets hit.
+
+Horizontal means the vertical gap is ignored entirely. A pig two blocks across
+from you and three blocks below you counts as two blocks away, so you can still
+hit it from the top of a cliff. Measuring straight line from eye to eye instead
+would call that three point six blocks, which is far enough to be refused, and
+HELM would stand on the ledge refusing to hit a pig directly below it.
+
+The gap between them is the point. A mob never sits perfectly still, and eye
+distance drifts by a few tenths as it shifts and as blocks round to whole
+numbers. If hitting used the same one and a half blocks as walking, a mob sitting
+at one point eight would be too far to hit while being close enough to have
+stopped walking, and HELM would stand there swinging at nothing. The extra block
+of slack means it just keeps hitting.
+
+Making them the same number does not work in either direction. Setting
+`hitDistance` to `startDistance` reintroduces that gap; setting `startDistance`
+out to `hitDistance` makes HELM fight from too far away to land anything.
+
+```
+$set attack.startDistance 1.0
+$set attack.hitDistance 3.0
+```
+
+Both are bounded to between half a block and eight, so neither can be set to
+something that makes HELM walk to the mob or stop hitting entirely.
+
+### The radius cannot out-range the hit
+
+`attack.radius` is how close HELM's feet must be to the spot it is aiming for
+before the walk is considered done. If that is **wider** than
+`attack.hitDistance`, HELM walks to a spot it cannot actually hit from, decides
+it has arrived, and stands there swinging at nothing until something moves it
+closer.
+
+So the radius is quietly capped at the hit distance. With the defaults the radius
+is `3` but the hit distance is `2.5`, which caps the radius to `2` and leaves
+HELM about two blocks off the mob, inside its own reach.
+
+Raising `attack.radius` above `attack.hitDistance` is therefore not a way to
+fight from further away. To do that, raise `attack.hitDistance` first:
+
+```
+$set attack.hitDistance 4
+$set attack.radius 4
+```
+
+### Crit
+
+Crit mode needs three blocks of air above it to jump in, so it will not stand, and
+will not stop walking, anywhere that does not have it. The spot it walks to is
+moved onto a nearby column with the headroom, and the walk will not finish until
+it is standing there. Where nothing within two blocks has room, HELM fights
+without criting instead of looking for a spot that is not there. Spam mode never
+jumps and does not care.
+
+Crit mode fights from the same two distances as spam. A crit jump starts once the
+mob is within `attack.hitDistance`, and its hit is thrown if the mob is still
+within that distance when the hit comes due, so a mob that shifts about during the
+jump is still hit.
+
+`attack.critFallDrop` is how far below the **top of the jump** the hit lands.
+`0` hits the instant you start to descend, which the game treats as an ordinary
+hit because you have barely moved yet. The default `0.6` is under half way down
+an ordinary jump, which is where the game counts you as falling and still has
+you well clear of the ground.
+
+```
+$set attack.critFallDrop 0.8
+```
+
+### Weapon
+
+`attack.autoWeapon` is on by default, so HELM holds the best thing it can find
+for hitting. A sword always wins over an axe, because a sword hits harder and
+faster in this version of the game. Anything else you are holding is replaced.
+
+A sword or axe already on the hotbar is simply selected. One further back in the
+inventory is moved to the first hotbar slot, which is the same rearrangement
+mining uses, so it also needs `movement.allowInventory` on. With that off, only
+the hotbar is searched and a sword in your backpack is ignored.
+
+If neither is carried, HELM hits with whatever is in hand and says so in the log
+rather than swinging at nothing. Turning `attack.autoWeapon` off makes HELM
+never change slot, which is what you want when the weapon is on a cooldown or
+you are holding something specific.
+
+### Picking up what it dropped
+
+`attack.collectRemains` is on by default. When the mob HELM is fighting dies,
+HELM walks over whatever it dropped and picks it up before starting on the next
+one. Turning it off goes straight back to fighting the moment a mob dies.
+
+It watches where the mob died and treats anything that lands within about two and
+a half blocks of that spot as its remains, which is close enough to catch the
+drops without wandering off after something that was never theirs. Drops appear a
+moment after the death, so HELM waits a short while before deciding there is
+nothing to collect.
+
+Walking over an item is what picks it up, so this uses the same walking as
+everything else, including `attack.breakBlocks` and `attack.placeBlocks`. A
+remaining that cannot be reached is left behind rather than blocking the attack.
+
+### Looking at the mob
+
+`attack.lookAtTarget` is on by default and turns **your own view** onto the mob
+once it is close. The aim shares the same slot the pathfinder uses for the step
+it is walking, so the camera never fights between the mob and the route.
+
+`attack.lookDistance` is how close the mob has to be before that happens, six
+blocks by default, measured eye to eye. `0` turns your view onto the mob as soon
+as one is picked up, however far away it is.
+
+`attack.maxLookPitch` caps the tilt so a mob directly overhead does not flip the
+view. It defaults to `80` degrees.
+
+```
+$set attack.lookDistance 4.5
+$set attack.lookAtTarget false
+```
+
+See [FULLYEXPLAINEDFEATURES.md](FULLYEXPLAINEDFEATURES.md) for how a hit is
+thrown and how the two aims share one slot.
+
+### Which mob and where it stands
+
+`attack.radius`, `attack.verticalRadius`, `attack.offsetDistance`,
+`attack.offsetDirection`, `attack.verticalOffset`, `attack.maxTargetDistance`,
+`attack.minTargetDistance`, `attack.keepTarget`, `attack.closestOnly` and
+`attack.ignoreSameKind` behave exactly as the `follow` settings of the same name
+do, and are covered above under the matching headings.
+
+They are separate settings from the `follow` ones on purpose, so tuning how
+closely HELM walks behind something is not the same as tuning how closely it
+stands to hit it.
+
+### Getting there
+
+`attack.sprint`, `attack.breakBlocks` and `attack.placeBlocks` control what HELM
+may do on the way to the mob, and only ever narrow what [movement](#movement)
+allows. All three default to on.
+
 ## outline
 
 | Name | Default | What it does |
@@ -548,6 +760,7 @@ behaves tick by tick.
 | `outline.cropColour` | `#B4E04C` | Colour around ripe crops |
 | `outline.dropColour` | `#4CE0E0` | Colour around dropped items worth collecting |
 | `outline.targetColour` | `#E0C24C` | Colour around the blocks a mining job is working through |
+| `outline.attackTargetColour` | `#E03030` | Colour around the mob `$attack` is currently hitting |
 
 `outline.enabled` off turns off every silhouette at once, including the two farm
 toggles, and leaves the route drawing untouched.

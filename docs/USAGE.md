@@ -17,6 +17,7 @@ by HELM and never sent to the server. Anything else is normal chat.
 | `$farm [<range>]` | `farming`, `harvest` | optional whole number of blocks |
 | `$mine <blocks>... [<count>]` | `dig`, `excavate` | one or more block names, then an optional whole number |
 | `$follow <names>...` | `chase`, `stalk` | one or more mob and player names |
+| `$attack <names>...` | `fight`, `hit` | one or more mob names |
 | `$stop` | `cancel`, `abort`, `halt` | none |
 | `$set` | `setting` | none, opens the picker |
 | `$set <name>` | `setting` | one setting name |
@@ -67,6 +68,12 @@ by HELM and never sent to the server. Anything else is normal chat.
 | `Nothing left to follow.` | Nothing matched for `follow.waitTicks`, so following stopped |
 | `Following stopped.` | `$stop` caught a running follow |
 | `Expected at least one mob or player name.` | `$follow` was typed with no names |
+| `Attacking <names>. spam mode.` | `$attack` started in `spam` mode |
+| `Attacking <names>. crit mode.` | `$attack` started in `crit` mode |
+| `Nothing left to attack.` | Nothing matched for `attack.waitTicks`, so attacking stopped |
+| `Attacking stopped.` | `$stop` caught a running attack |
+| `Expected at least one mob name.` | `$attack` was typed with no names |
+| `Attacking is only for mobs, and that is a player: name.` | `$attack` was given a player name |
 | `Not a mob: name.` | An entity type was something other than a mob, so nothing changed |
 | `Nothing here called name.` | No mob or player by that name, so nothing changed |
 | `Stopped.` | `$stop` caught a walk |
@@ -347,6 +354,102 @@ $set follow.maxLookPitch 60
 
 `$follow` drives HELM for as long as it lasts. `$goto`, `$autogoto`,
 `$autolookat`, `$farm`, `$mine` and starting a macro each end the follow first,
+and `$stop` ends it on its own.
+
+## Attacking
+
+`$attack` walks to mobs and hits them, and keeps going until `$stop` or until
+nothing matches for long enough.
+
+Type `$attack` and the mob picker opens, the same list as `$follow`'s left
+column. Only mobs are listed, because `$attack` will not accept a player name,
+so there is nothing to choose from the right column:
+
+```
+$attack [Tab]
+$attack zom[Tab] [Space] ske[Tab]
+```
+
+Every name you write is attacked at once:
+
+```
+$attack zombie
+$attack zombie skeleton
+$attack spider creeper
+```
+
+A player name is refused by name and nothing changes, which is the one thing
+`$attack` accepts that `$follow` does not:
+
+```
+$attack Notch
+```
+
+How it hits is `attack.mode`, which is `spam` or `crit` and is `spam` to start
+with. Typing `$set attack.mode` and pressing `Tab` offers both words.
+
+Both modes walk right up to the mob. HELM stops walking at
+`attack.startDistance`, one and a half blocks by default, and hits anything
+within `attack.hitDistance`, two and a half blocks. The second number is
+deliberately wider, so a mob that shuffles about is still hit.
+
+Both distances are measured horizontally, so being above or below a mob does not
+count against you and you can still hit one from the top of a cliff.
+
+Spam throws a hit every `attack.intervalMillis`, two hundred milliseconds by
+default. Crit jumps and throws a single hit part way down instead, for half again
+the damage:
+
+```
+$set attack.mode crit
+$set attack.intervalMillis 250
+$set attack.startDistance 1.5
+$set attack.hitDistance 2.5
+$set attack.critFallDrop 0.6
+```
+
+Fighting from further away than the game allows is the most common reason hits
+seem to do nothing, so raising these is only worth it if you are deliberately
+kiting:
+
+```
+$set attack.startDistance 3
+$set attack.hitDistance 4
+```
+
+The mob HELM is hitting is drawn with a glowing red outline, so it is obvious
+which one in a herd it is on. Change the colour or turn it off with:
+
+```
+$set outline.attackTargetColour #FF3B30
+$set attack.renderTarget false
+```
+
+When a mob dies, HELM walks over what it dropped and picks it up before moving
+on to the next one. Turn that off to fight straight through instead:
+
+```
+$set attack.collectRemains false
+```
+
+HELM picks up the right weapon for you, preferring a sword over an axe and
+fetching one from your inventory if needed. Turn that off, or change how close
+the mob has to be before your view turns onto it, with:
+
+```
+$set attack.autoWeapon false
+$set attack.lookDistance 4.5
+```
+
+Your view turns onto the mob once it is close, using the same aim the walk uses,
+so the camera never fights the route. Turn it off if you would rather watch
+something else:
+
+```
+$set attack.lookAtTarget false
+```
+`$attack` drives HELM for as long as it lasts. `$follow`, `$goto`, `$autogoto`,
+`$autolookat`, `$farm`, `$mine` and starting a macro each end the attack first,
 and `$stop` ends it on its own.
 
 ## Anchoring and locking

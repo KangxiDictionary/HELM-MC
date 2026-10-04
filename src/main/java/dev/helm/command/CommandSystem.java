@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import dev.helm.attack.AttackCommand;
+import dev.helm.attack.AttackTask;
 import dev.helm.command.builtin.ExitEditModeCommand;
 import dev.helm.command.builtin.HelpCommand;
 import dev.helm.command.builtin.MacroCommand;
@@ -40,6 +42,7 @@ public final class CommandSystem {
         commands.add(FarmCommand.build());
         commands.add(MineCommand.build());
         commands.add(FollowCommand.build());
+        commands.add(AttackCommand.build());
         commands.add(StopCommand.build());
         commands.add(SettingsCommand.build());
         commands.add(SettingsCommand.changeCommand());
@@ -47,6 +50,7 @@ public final class CommandSystem {
         FarmTask.instance().install();
         MineTask.instance().install();
         FollowTask.instance().install();
+        AttackTask.instance().install();
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> HelmStorage.prepare()
                 .ifPresent(problem -> new SystemMessageOutput(client)
                         .error(CommandFeedback.error(problem))));

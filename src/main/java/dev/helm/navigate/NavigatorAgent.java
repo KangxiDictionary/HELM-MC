@@ -60,6 +60,7 @@ public final class NavigatorAgent {
     public void onDisconnect() {
         dev.helm.mine.MineTask.instance().stop();
         dev.helm.follow.FollowTask.instance().stop();
+        dev.helm.attack.AttackTask.instance().stop();
         pilot.halt();
         pilot.forgetObjective();
         LookController.instance().release();
