@@ -104,7 +104,7 @@ public final class StateVerdicts {
     private static Ternary onTopOf(BlockState state) {
         Block block = state.getBlock();
         if (block == Blocks.LEAF_LITTER) {
-            return Ternary.YES;
+            return Ternary.NO;
         }
         if (BlockShapes.fullCube(state)) {
             if (block == Blocks.MAGMA_BLOCK) {
