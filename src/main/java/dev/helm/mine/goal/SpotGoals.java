@@ -34,7 +34,7 @@ public final class SpotGoals {
         if (preferred instanceof ReachGoal) {
             return preferred;
         }
-        return new AnyGoal(preferred, new ReachGoal(pos.getX(), pos.getY(), pos.getZ()));
+        return new AnyGoal(preferred, new ReachGoal(world, pos.getX(), pos.getY(), pos.getZ()));
     }
 
     private static Goal preferredGoal(BlockPos pos, List<BlockPos> known, TargetFilter filter,
@@ -42,7 +42,7 @@ public final class SpotGoals {
         boolean hanging = world.stateAt(pos.getX(), pos.getY() - 1, pos.getZ()).isAir()
                 && !known.contains(pos.below()) && !known.contains(pos.above());
         if (hanging) {
-            return new ReachGoal(pos.getX(), pos.getY(), pos.getZ());
+            return new ReachGoal(world, pos.getX(), pos.getY(), pos.getZ());
         }
         boolean shaftPossible = !(world.stateAt(pos.getX(), pos.getY() + 1,
                 pos.getZ()).getBlock() instanceof FallingBlock);
@@ -57,10 +57,10 @@ public final class SpotGoals {
             if (twiceDown && shaftPossible) {
                 return new ShaftSpotGoal(pos.getX(), pos.getY(), pos.getZ());
             }
-            return new ReachGoal(pos.getX(), pos.getY(), pos.getZ());
+            return new ReachGoal(world, pos.getX(), pos.getY(), pos.getZ());
         }
         if (upward) {
-            return new ReachGoal(pos.getX(), pos.getY(), pos.getZ());
+            return new ReachGoal(world, pos.getX(), pos.getY(), pos.getZ());
         }
         if (twiceDown && shaftPossible) {
             return new BelowSpotGoal(pos.getX(), pos.getY() - 1, pos.getZ());

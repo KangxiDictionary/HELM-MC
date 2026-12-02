@@ -19,6 +19,7 @@ import dev.helm.mine.shaft.ColumnRiser;
 import dev.helm.mine.target.TargetFilter;
 import dev.helm.mine.vein.Vein;
 import dev.helm.pathfinding.goal.AnyGoal;
+import dev.helm.pathfinding.goal.BlockGoal;
 import dev.helm.pathfinding.goal.Goal;
 import dev.helm.pathfinding.world.BlockView;
 import dev.helm.pathfinding.world.block.WorkCosts;
@@ -198,9 +199,17 @@ public final class MineJob {
             return rise.stand();
         }
         List<BlockPos> solid = committed(world);
-        if (solid.isEmpty() && !vein(world).isEmpty()) {
-            working = null;
-            solid = committed(world);
+        if (solid.isEmpty()) {
+            if (settings.waitForDrops() && !drops.isEmpty()) {
+                Goal collecting = hold(world, work, settings, feet, drops);
+                if (collecting != null) {
+                    return collecting;
+                }
+            }
+            if (!vein(world).isEmpty()) {
+                working = null;
+                solid = committed(world);
+            }
         }
         if (!solid.isEmpty()) {
             List<Goal> goals = new ArrayList<>(solid.size());
@@ -227,7 +236,7 @@ public final class MineJob {
             if (pos.distSqr(feet) > COLLECT_RADIUS_SQUARED) {
                 continue;
             }
-            goals.add(SpotGoals.forPosition(pos, drops, filter, world, work, settings));
+            goals.add(new BlockGoal(pos.getX(), pos.getY(), pos.getZ()));
         }
         routeFor = null;
         return goals.isEmpty() ? null : AnyGoal.of(goals);

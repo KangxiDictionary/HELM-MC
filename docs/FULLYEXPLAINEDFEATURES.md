@@ -1246,6 +1246,10 @@ once turned a floating log into a request to stand on top of it. A block with
 air underneath and no known target above or below now counts as hanging and gets
 the reach goal instead.
 
+Dropped items are collected as soon as the vein they came from is finished, before
+another vein is started. The goal for a drop is the drop's own position, so the
+player walks onto it rather than stopping at arm's length and looking at it.
+
 Every target's preferred spot - on top of a shaft, inside the block, under it -
 is only a preference. The reach goal is attached behind it, so a block that can be
 hit from anywhere within arm's length is never reported as unreachable just
@@ -1270,10 +1274,12 @@ crosshair swept over on the way.
 Leaf litter is walked over like a carpet rather than mined. It was classified as a
 solid block, so routes treated it as an obstacle and broke it on the way past. Only blocks the
 crosshair actually lands on are struck while walking, so passing a target never
-turns into digging the ground around it. When the player is standing still, leaves
-and vines in front of a target are cleared to uncover it, which is what a log in a
-canopy looks like from the ground; ordinary terrain is left for the route to deal
-with. The old spots directly below or inside the
+turns into digging the ground around it. A standpoint only counts if the block can actually be seen from it. When leaves
+or stone sit between the player and a target, the goal is not satisfied from that
+spot and the search walks to an angle with a clear look, which is how a player
+deals with a log inside a canopy. Leaves are never cleared from a standstill any
+more; the overhead miner still clears what is straight above the player's own
+column, which is the tree-chopping case. The old spots directly below or inside the
 block could not be reached at all once the vein under them was gone, which is what
 made a mined-out trunk look unreachable.
 
