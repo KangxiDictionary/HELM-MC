@@ -21,6 +21,11 @@ public final class SpotGoals {
 
     public static Goal forPosition(BlockPos pos, List<BlockPos> known, TargetFilter filter,
                                    BlockView world, WorkCosts work, MiningSettings settings) {
+        boolean hanging = world.stateAt(pos.getX(), pos.getY() - 1, pos.getZ()).isAir()
+                && !known.contains(pos.below()) && !known.contains(pos.above());
+        if (hanging) {
+            return new ReachGoal(pos.getX(), pos.getY(), pos.getZ());
+        }
         boolean shaftPossible = !(world.stateAt(pos.getX(), pos.getY() + 1,
                 pos.getZ()).getBlock() instanceof FallingBlock);
         if (!settings.digIntoVein()) {

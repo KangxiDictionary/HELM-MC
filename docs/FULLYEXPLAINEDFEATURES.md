@@ -1240,6 +1240,12 @@ it falls back to walking when the block is out of reach or would release somethi
 Turning it off makes `$mine oak_log` approach each log from the side, the same way
 as anything else.
 
+A block hanging in the air is not treated as a shaft either: `digThroughAir`
+makes the air above and below a target look like the vein carrying on, which
+once turned a floating log into a request to stand on top of it. A block with
+air underneath and no known target above or below now counts as hanging and gets
+the reach goal instead.
+
 A block hanging in the air is not given a diagrammed standing spot either. The job
 accepts any standpoint within reach of it, in any direction, and the miner swings at
 whatever is already in reach every tick instead of waiting for a route to finish.
