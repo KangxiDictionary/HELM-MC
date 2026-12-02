@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.FallingBlock;
 
 import dev.helm.mine.find.Breakable;
 import dev.helm.mine.target.TargetFilter;
+import dev.helm.pathfinding.goal.AnyGoal;
 import dev.helm.pathfinding.goal.BlockGoal;
 import dev.helm.pathfinding.goal.Goal;
 import dev.helm.pathfinding.world.BlockView;
@@ -19,8 +20,25 @@ public final class SpotGoals {
     private SpotGoals() {
     }
 
+    /**
+     * The preferred way to stand for this target, always with a reach goal behind it.
+     *
+     * <p>Every target can be worked from anywhere within arm's length of it, so that is the
+     * floor: whatever spot the specialised goal below asks for, a target that can be hit at all
+     * can never be reported as unreachable. The specialised goal is a preference - standing
+     * above a shaft, or stepping into the block itself - not a hard requirement.</p>
+     */
     public static Goal forPosition(BlockPos pos, List<BlockPos> known, TargetFilter filter,
                                    BlockView world, WorkCosts work, MiningSettings settings) {
+        Goal preferred = preferredGoal(pos, known, filter, world, work, settings);
+        if (preferred instanceof ReachGoal) {
+            return preferred;
+        }
+        return new AnyGoal(preferred, new ReachGoal(pos.getX(), pos.getY(), pos.getZ()));
+    }
+
+    private static Goal preferredGoal(BlockPos pos, List<BlockPos> known, TargetFilter filter,
+                                      BlockView world, WorkCosts work, MiningSettings settings) {
         boolean hanging = world.stateAt(pos.getX(), pos.getY() - 1, pos.getZ()).isAir()
                 && !known.contains(pos.below()) && !known.contains(pos.above());
         if (hanging) {

@@ -1246,6 +1246,14 @@ once turned a floating log into a request to stand on top of it. A block with
 air underneath and no known target above or below now counts as hanging and gets
 the reach goal instead.
 
+Every target's preferred spot - on top of a shaft, inside the block, under it -
+is only a preference. The reach goal is attached behind it, so a block that can be
+hit from anywhere within arm's length is never reported as unreachable just
+because the preferred spot is mid air or inside something. Before this, a stack of
+floating logs produced only those impossible spots: the search found nothing, the
+job dropped a target and tried the next, and did that over and over every half
+second.
+
 If a job spends three seconds at a spot without breaking anything or moving, the
 closest target is dropped instead of being retried forever. A target that cannot
 be swung at from where the player stands is worth less than the rest of the job,

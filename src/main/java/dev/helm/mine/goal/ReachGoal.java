@@ -17,7 +17,7 @@ import dev.helm.pathfinding.goal.Goal;
  */
 public final class ReachGoal implements Goal {
 
-    private static final double REACH = 4.0D;
+    private static final double REACH = 4.5D;
     private static final double EYE_HEIGHT = 1.62D;
 
     private final int x;
