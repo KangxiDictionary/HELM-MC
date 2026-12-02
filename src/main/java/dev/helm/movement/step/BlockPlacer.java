@@ -10,6 +10,7 @@ import dev.helm.aim.BlockReach;
 import dev.helm.control.Control;
 import dev.helm.movement.MoveState;
 import dev.helm.movement.MoveTick;
+import dev.helm.movement.Scaffolds;
 import dev.helm.pathfinding.world.block.Passability;
 import dev.helm.tools.ThrowawayChooser;
 
@@ -71,6 +72,8 @@ public final class BlockPlacer {
                     tick.press(Control.SNEAK);
                 }
                 ThrowawayChooser.selectFor(true);
+                Scaffolds.placed(placeAt.getX(), placeAt.getY(), placeAt.getZ(),
+                        ThrowawayChooser.currentBlock());
                 return Placement.READY;
             }
         }
@@ -80,6 +83,8 @@ public final class BlockPlacer {
                 tick.press(Control.SNEAK);
             }
             ThrowawayChooser.selectFor(true);
+            Scaffolds.placed(placeAt.getX(), placeAt.getY(), placeAt.getZ(),
+                    ThrowawayChooser.currentBlock());
             return Placement.ATTEMPTING;
         }
         return Placement.NO_OPTION;

@@ -3,6 +3,7 @@ package dev.helm.pathfinding.context;
 import dev.helm.setting.MovementSettings;
 import dev.helm.setting.Settings;
 import dev.helm.pathfinding.cost.MoveCosts;
+import dev.helm.tools.ThrowawayChooser;
 
 public final class TunablesFactory {
 
@@ -18,11 +19,12 @@ public final class TunablesFactory {
     }
 
     public static Tunables from(MovementSettings settings) {
+        boolean canPlace = settings.allowPlace() && ThrowawayChooser.available();
         return new Tunables(settings.sprintAllowed(),
                 settings.allowBreak(),
-                settings.allowPlace(),
+                canPlace,
                 settings.parkourAllowed(),
-                settings.parkourPlaceAllowed(),
+                settings.parkourPlaceAllowed() && canPlace,
                 settings.parkourAscendAllowed(),
                 settings.jumpAtBuildLimit(),
                 settings.diagonalAscendAllowed(),

@@ -60,11 +60,13 @@ public final class BlockBreaker {
         if (GameModeControl.brokenBlock(mode)) {
             GameModeControl.syncCarriedItem(mode);
             accepted = mode.startDestroyBlock(pos, face);
-            player.swing(InteractionHand.MAIN_HAND);
+            player.swing(InteractionHand.MAIN_HAND,
+                    player.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), false);
         } else {
             accepted = true;
             if (mode.continueDestroyBlock(pos, face)) {
-                player.swing(InteractionHand.MAIN_HAND);
+                player.swing(InteractionHand.MAIN_HAND,
+                        player.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), false);
             }
             if (GameModeControl.brokenBlock(mode)) {
                 delay = Settings.holder().movement().blockBreakSpeed() - BASE_DELAY;

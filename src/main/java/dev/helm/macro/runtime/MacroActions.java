@@ -133,7 +133,7 @@ final class MacroActions {
         if (input.kind() == InputKind.SCROLL) {
             throw MacroFailure.unusable(input);
         }
-        var wanted = InputConstants.Type.KEYSYM.getOrCreate(input.code());
+        var wanted = InputConstants.Type.KEYBOARD.getOrCreate(input.code());
         for (KeyMapping candidate : keys(options)) {
             if (candidate.matches(wanted)) {
                 return candidate;

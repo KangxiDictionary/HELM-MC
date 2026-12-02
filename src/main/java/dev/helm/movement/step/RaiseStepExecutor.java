@@ -8,6 +8,7 @@ import dev.helm.aim.BlockReach;
 import dev.helm.control.Control;
 import dev.helm.movement.MoveState;
 import dev.helm.movement.MoveTick;
+import dev.helm.movement.Scaffolds;
 import dev.helm.pathfinding.world.block.Climbable;
 import dev.helm.pathfinding.world.block.LiquidRules;
 import dev.helm.tools.ThrowawayChooser;
@@ -94,6 +95,8 @@ public final class RaiseStepExecutor implements StepExecutor {
             if (context.player().isCrouching()
                     && (lookingAt(context, toPlace.below()) || lookingAt(context, toPlace))
                     && context.player().getY() > step.toY() + ABOVE_DEST) {
+                Scaffolds.placed(toPlace.getX(), toPlace.getY(), toPlace.getZ(),
+                        ThrowawayChooser.currentBlock());
                 tick.press(Control.USE);
             }
             return;

@@ -1,7 +1,7 @@
 package dev.helm.command.popup;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 public final class PopupKeys {
 
@@ -9,23 +9,23 @@ public final class PopupKeys {
     }
 
     public static boolean isUp(KeyEvent event) {
-        return matches(event, GLFW.GLFW_KEY_UP);
+        return matches(event, InputConstants.KEY_UP);
     }
 
     public static boolean isDown(KeyEvent event) {
-        return matches(event, GLFW.GLFW_KEY_DOWN);
+        return matches(event, InputConstants.KEY_DOWN);
     }
 
     public static boolean isLeft(KeyEvent event) {
-        return matches(event, GLFW.GLFW_KEY_LEFT);
+        return matches(event, InputConstants.KEY_LEFT);
     }
 
     public static boolean isRight(KeyEvent event) {
-        return matches(event, GLFW.GLFW_KEY_RIGHT);
+        return matches(event, InputConstants.KEY_RIGHT);
     }
 
     public static boolean isTab(KeyEvent event) {
-        return matches(event, GLFW.GLFW_KEY_TAB);
+        return matches(event, InputConstants.KEY_TAB);
     }
 
     private static boolean matches(KeyEvent event, int... keys) {

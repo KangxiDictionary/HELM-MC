@@ -630,14 +630,30 @@ holds a tool, an item, or nothing at all, a throwaway block is picked from the
 hotbar instead. The blocks it will use for that come from
 `movement.placementBlocks`, and they are tried in the order that list is in, so
 the first block on the list that is in the hotbar is the one that gets used. The
-default list is dirt, cobblestone, netherrack and stone. If the hotbar holds no
-placeable block at all, the step reports that it cannot be done rather than
-waiting forever for something to appear.
+default list is dirt, cobblestone, netherrack and stone. Only those blocks are
+spent: when the hotbar holds nothing from the list the search stops pricing
+placements altogether and routes around the gap, so a step is never handed a
+placement it cannot perform and never re-searches the same impossible step
+forever. `movement.placementAnyBlock` brings back the older fallback to any block
+in the hotbar.
+
+Blocks the running task wants are excluded even from that fallback: an
+oak log is never used as scaffolding while `$mine oak_log` is running, and the
+same holds for any other block a task registers as its target.
 
 One list covers every kind of placement: bridging a gap, stepping up, pillaring,
 and placing at the end of a failed parkour jump. There is no separate list per
 move, so a block added once is available to all of them. See
 [SETTINGS.md](SETTINGS.md) for how the picker works.
+
+Blocks HELM places are remembered. For as long as a task that benefits from them
+is running, breaking one costs far more in the route than breaking ordinary
+terrain, and a scaffold that was placed in the last few seconds costs more still.
+That is what keeps a pillar the player is standing on from being dismantled a
+moment after it was built, while still letting a route take a scaffold down when
+it genuinely is the only way forward. The extra cost fades with age and
+disappears when the task ends, so blocks left behind can be reclaimed afterwards
+as ordinary terrain.
 
 `movement.assumeSafeWalk` takes the edge safety out of the equation: HELM places
 without insisting on crouching first. It is faster and it will drop the player
@@ -809,10 +825,10 @@ The route is drawn in the world as it is walked.
   turn each part off
 
 The route is drawn with the same line pipeline the game itself uses, so it is
-depth tested and disappears behind terrain. Drawing it through walls would need a
-second pipeline, and the 26.2 rendering interface does not expose a way to build
-one without reaching into private fields, which would stop the game loading. That
-is why there is no setting for it.
+depth tested and disappears behind terrain. `path.ignoreDepth` and
+`path.blocksIgnoreDepth` switch to a variant of that pipeline with depth testing
+turned off, built from the game's line snippet that Fabric API widens for mods,
+so no private renderer state is touched.
 
 ### Settings
 
@@ -1236,10 +1252,13 @@ rest of the vein is within reach or there is nothing left above you. The check i
 made against real reach, not against where you happen to be looking, so a block that
 is out of range is never mistaken for one you can hit.
 
-It costs one block per level, taken from whatever `movement.placementBlocks` prefers,
-and falls back to any placeable block in the hotbar. It needs both
+It costs one block per level, taken from whatever `movement.placementBlocks` prefers.
+With `movement.placementAnyBlock` on it may fall back to any placeable block in
+the hotbar, never to a block the mining filter is after. It needs both
 `movement.allowPlace` and `movement.allowBreak`; with either off, HELM will not
-pillar and simply leaves the rest of the vein alone.
+pillar and simply leaves the rest of the vein alone. When the player carries
+nothing it is allowed to place, no pillar or bridge is planned at all, so the
+search cannot come back with a route it could never walk.
 
 Blocks placed this way are not given back. The job mines the vein out and then moves
 on with the pillar block still spent.
@@ -2559,7 +2578,7 @@ once you have genuinely stopped, at the cost of a few ticks of delay.
 | Need | Order of preference |
 | --- | --- |
 | A tool | Whatever mines the block fastest, preferring the hotbar over the rest of the inventory |
-| A placement block | A `movement.placementBlocks` entry from anywhere, then any placeable block at all |
+| A placement block | A `movement.placementBlocks` entry from anywhere. With `movement.placementAnyBlock` on, then any placeable block at all; otherwise nothing else is spent |
 | Seeds, nether wart, cocoa beans, bone meal | The hotbar, then the off hand, then the rest of the inventory |
 
 Tools are compared on actual mining speed against the block in front of you, so

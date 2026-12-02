@@ -3,6 +3,7 @@ package dev.helm.pathfinding.world.block;
 import dev.helm.pathfinding.context.Tunables;
 import dev.helm.pathfinding.cost.MoveCosts;
 import dev.helm.tools.BreakStrength;
+import dev.helm.movement.Scaffolds;
 import dev.helm.pathfinding.world.BlockView;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -38,7 +39,8 @@ public final class WorkCosts {
         if (strength <= 0) {
             return MoveCosts.IMPOSSIBLE;
         }
-        double cost = 1 / strength + tuning.breakAdditionalCost();
+        double cost = 1 / strength + tuning.breakAdditionalCost()
+                + Scaffolds.breakPenalty(x, y, z, state.getBlock());
         if (includeFallingAbove) {
             BlockState above = world.stateAt(x, y + 1, z);
             if (above.getBlock() instanceof FallingBlock) {

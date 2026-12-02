@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AirBlock;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -74,7 +75,8 @@ public final class FarmSurvey {
         if (!(state.getBlock() instanceof BonemealableBlock plant)) {
             return false;
         }
-        return plant.isValidBonemealTarget(level, pos, state)
-                && plant.isBonemealSuccess(level, level.getRandom(), pos, state);
+        return plant.isValidBonemealTarget(level, pos, state, BonemealSource.INTERACTION)
+                && plant.isBonemealSuccess(level, level.getRandom(), pos, state,
+                        BonemealSource.INTERACTION);
     }
 }

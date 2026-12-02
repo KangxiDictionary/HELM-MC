@@ -8,7 +8,9 @@ import dev.helm.diag.WorldReport;
 import dev.helm.drops.DropCache;
 import dev.helm.macro.runtime.MacroController;
 import dev.helm.navigate.NavigatorAgent;
+import dev.helm.movement.Scaffolds;
 import dev.helm.outline.Silhouettes;
+import dev.helm.render.RouteRenderTypes;
 import dev.helm.setting.Settings;
 import dev.helm.setting.SettingsFile;
 import dev.helm.storage.HelmStorage;
@@ -49,6 +51,7 @@ public final class Helm implements ClientModInitializer {
         CommandSystem.start();
         MacroController.instance().install();
         Silhouettes.install();
+        RouteRenderTypes.install();
         Trace.instance().event("startup", "commands, macros and outlines installed");
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, game) -> {
@@ -61,6 +64,8 @@ public final class Helm implements ClientModInitializer {
             reportWorld("join");
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, game) -> {
+            Scaffolds.forgetAll();
+            dev.helm.tools.PlacementPolicy.clear();
             Trace.instance().event("join", "world left");
             WorldCache.close();
             DropCache.instance().clear();

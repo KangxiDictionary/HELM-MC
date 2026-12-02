@@ -63,6 +63,24 @@ public final class BlockReach {
         return lands(trace, pos, viewer) ? wanted : null;
     }
 
+    /**
+     * Turns toward a block without asking whether the ray would land on it, so a target that
+     * is hidden behind leaves or stone still pulls the head the right way.
+     */
+    public static Aim glance(Entity viewer, BlockPos pos) {
+        Vec3 eyes = eyePosition(viewer, false);
+        Vec3 point = shapeCentre(viewer, pos);
+        return Aiming.lookFrom(eyes.x, eyes.y, eyes.z, point.x, point.y, point.z);
+    }
+
+    public static BlockHitResult firstHit(Entity viewer, Aim aim, double reach, boolean sneaking) {
+        HitResult trace = trace(viewer, aim, reach, sneaking);
+        if (trace == null || trace.getType() != HitResult.Type.BLOCK) {
+            return null;
+        }
+        return (BlockHitResult) trace;
+    }
+
     public static Aim onFace(Entity viewer, BlockPos pos, Direction face,
                              LookSettings settings, boolean sneaking) {
         Vec3 eyes = eyePosition(viewer, sneaking);

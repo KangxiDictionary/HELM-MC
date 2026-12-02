@@ -73,6 +73,7 @@ that session.
 | `movement.allowBreak` | `true` | Mine blocks that are in the way |
 | `movement.allowPlace` | `true` | Place blocks to bridge or step up |
 | `movement.placementBlocks` | `dirt, cobblestone, netherrack, stone` | Blocks that may be placed |
+| `movement.placementAnyBlock` | `false` | Spend any hotbar block when the list is empty |
 | `movement.allowParkour` | `true` | Jump across gaps |
 | `movement.allowParkourPlace` | `true` | Place a block at the end of a failed parkour jump |
 | `movement.allowParkourAscend` | `true` | Sprint up one block while parkouring |
@@ -92,7 +93,15 @@ that session.
 
 `movement.placementBlocks` is a list of block names separated by spaces or commas,
 and it opens a picker of every block. Earlier names win when several are in the
-hotbar. A name that is not a block in the game is refused.
+hotbar, and only blocks on this list are placed: with nothing from the list in the
+hotbar, HELM treats placement as impossible and routes around the gap instead of
+spending something else. A name that is not a block in the game is refused.
+
+`movement.placementAnyBlock` restores the older behaviour of falling back to any
+block in the hotbar when the list holds nothing the player carries. Even with it
+on, blocks the running task is after are never spent: while `$mine oak_log` is
+running, an oak log is not used as a bridge or a pillar block, whichever list it
+appears on.
 
 ### What may be walked on
 

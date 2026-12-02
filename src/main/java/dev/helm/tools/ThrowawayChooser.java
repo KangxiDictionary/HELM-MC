@@ -32,17 +32,32 @@ public final class ThrowawayChooser {
         return best(inventory, 0, InventorySlots.HOTBAR, ThrowawayChooser::isPreferred);
     }
 
+    /**
+     * Whether the player currently holds anything HELM is allowed to spend on a bridge, a
+     * step or a pillar. The search asks this before pricing a placement, so it never plans a
+     * route around a block the player cannot actually put down.
+     */
+    public static boolean available() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return true;
+        }
+        PlayerInventory inventory = new PlayerInventory(player);
+        if (best(inventory, 0, InventorySlots.HOTBAR, ThrowawayChooser::allowed) >= 0) {
+            return true;
+        }
+        return Settings.holder().movement().allowInventory()
+                && HotbarFetcher.packed(player, ThrowawayChooser::allowed) >= 0;
+    }
+
     public static boolean selectFor(boolean select) {
         PlayerInventory inventory = inventory();
-        int slot = chosen(inventory);
-        if (slot < 0 && select) {
-            slot = HotbarFetcher.bringUp(player(), ThrowawayChooser::isPreferred);
-        }
+        int slot = best(inventory, 0, InventorySlots.HOTBAR, ThrowawayChooser::isPreferred);
         if (slot < 0) {
-            slot = best(inventory, 0, InventorySlots.HOTBAR, ThrowawayChooser::isPlaceable);
+            slot = best(inventory, 0, InventorySlots.HOTBAR, ThrowawayChooser::allowed);
         }
         if (slot < 0 && select) {
-            slot = HotbarFetcher.bringUp(player(), ThrowawayChooser::isPlaceable);
+            slot = HotbarFetcher.bringUp(player(), ThrowawayChooser::allowed);
         }
         if (slot < 0) {
             return false;
@@ -51,6 +66,26 @@ public final class ThrowawayChooser {
             inventory.selectSlot(slot);
         }
         return true;
+    }
+
+    /**
+     * The block in the selected slot, used to remember what a placement spent.
+     */
+    public static Block currentBlock() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return null;
+        }
+        PlayerInventory inventory = new PlayerInventory(player);
+        return placeableFrom(inventory.slot(inventory.selectedSlot()));
+    }
+
+    private static boolean allowed(ItemStack stack) {
+        Block block = placeableFrom(stack);
+        if (block == null || PlacementPolicy.excluded(block)) {
+            return false;
+        }
+        return preferred().contains(block) || Settings.holder().movement().placementAnyBlock();
     }
 
     private static int best(InventoryView inventory, int from, int to,

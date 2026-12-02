@@ -1,19 +1,19 @@
 package dev.helm.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.StagedVertexBuffer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
 import dev.helm.navigate.NavigatorAgent;
+import dev.helm.setting.PathSettings;
 import dev.helm.setting.Settings;
 
 public final class RouteOverlay {
 
-    private static final StagedVertexBuffer BUFFER = new StagedVertexBuffer(() -> "HELM Path", 256);
-
     private RouteOverlay() {
     }
 
-    public static void draw(PoseStack pose, CameraRenderState camera) {
+    public static void submit(LevelRenderState level, SubmitNodeCollector collector) {
         var agent = NavigatorAgent.instance();
         if (!agent.pilot().isWalking()) {
             return;
@@ -22,12 +22,21 @@ public final class RouteOverlay {
         if (route == null) {
             return;
         }
-        var settings = Settings.holder().path();
+        PathSettings settings = Settings.holder().path();
+        CameraRenderState camera = level == null ? null : level.cameraRenderState;
         ViewOffset view = ViewOffset.of(camera);
-        RoutePainter painter = new RoutePainter(BUFFER, settings);
+        PoseStack pose = new PoseStack();
+        int step = agent.pilot().stepIndex();
         if (settings.blocksToPlace()) {
-            painter.paintBlocks(pose, route.blocksToPlace(), LineColour.PLACE, view);
+            collector.submitCustomGeometry(pose,
+                    RouteRenderTypes.forPath(settings.blocksIgnoreDepth()),
+                    (entry, consumer) -> new RoutePainter(settings).paintBlocks(
+                            new LineBatch(consumer, entry), route.blocksToPlace(),
+                            LineColour.PLACE, view));
         }
-        painter.paint(pose, route, agent.pilot().stepIndex(), LineColour.PATH, view);
+        collector.submitCustomGeometry(pose,
+                RouteRenderTypes.forPath(settings.pathIgnoreDepth()),
+                (entry, consumer) -> new RoutePainter(settings).paint(
+                        new LineBatch(consumer, entry), route, step, LineColour.PATH, view));
     }
 }

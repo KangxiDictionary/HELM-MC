@@ -38,7 +38,7 @@ public final class BlockPlacer {
         BlockHitResult block = (BlockHitResult) trace;
         for (InteractionHand hand : InteractionHand.values()) {
             if (mode.useItemOn(player, hand, block) == InteractionResult.SUCCESS) {
-                player.swing(hand);
+                player.swing(hand, player.getItemInHand(hand).getAttackAnimation(), false);
                 return;
             }
             if (!player.getItemInHand(hand).isEmpty()

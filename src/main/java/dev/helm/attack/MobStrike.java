@@ -29,7 +29,8 @@ public final class MobStrike {
             return false;
         }
         mode.attack(player, mob);
-        player.swing(InteractionHand.MAIN_HAND);
+        player.swing(InteractionHand.MAIN_HAND,
+                player.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), false);
         return true;
     }
 }

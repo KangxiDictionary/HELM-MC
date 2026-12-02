@@ -20,9 +20,9 @@
 
 <div align="center">
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.2-5C7CFA?style=for-the-badge&logo=modrinth&logoColor=white&labelColor=1B1B1F)](https://minecraft.net)
-[![Fabric Loader](https://img.shields.io/badge/Fabric%20Loader-0.19.3%2B-DB4C3C?style=for-the-badge&logo=fabric&logoColor=white&labelColor=1B1B1F)](https://fabricmc.net)
-[![Fabric API](https://img.shields.io/badge/Fabric%20API-0.161.0%2B26.2-DB4C3C?style=for-the-badge&logo=fabric&logoColor=white&labelColor=1B1B1F)](https://modrinth.com/mod/fabric-api)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.3-5C7CFA?style=for-the-badge&logo=modrinth&logoColor=white&labelColor=1B1B1F)](https://minecraft.net)
+[![Fabric Loader](https://img.shields.io/badge/Fabric%20Loader-0.20.1%2B-DB4C3C?style=for-the-badge&logo=fabric&logoColor=white&labelColor=1B1B1F)](https://fabricmc.net)
+[![Fabric API](https://img.shields.io/badge/Fabric%20API-0.168.0%2B26.3-DB4C3C?style=for-the-badge&logo=fabric&logoColor=white&labelColor=1B1B1F)](https://modrinth.com/mod/fabric-api)
 [![Java](https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white&labelColor=1B1B1F)](https://openjdk.org)
 [![Client only](https://img.shields.io/badge/Client--only-8B5CF6?style=for-the-badge&labelColor=1B1B1F)](https://fabricmc.net)
 [![License](https://img.shields.io/badge/License-LGPL--3.0-8B5CF6?style=for-the-badge&labelColor=1B1B1F)](COPYING)
@@ -81,9 +81,9 @@ is in [FEATURES.md](docs/FEATURES.md).
 
 | | Version |
 | --- | --- |
-| Minecraft | 26.2 |
-| Fabric Loader | 0.19.3 or newer |
-| Fabric API | 0.161.0+26.2 |
+| Minecraft | 26.3 |
+| Fabric Loader | 0.20.1 or newer |
+| Fabric API | 0.168.0+26.3 |
 | Java | 25 |
 
 HELM is client only. It does not need to be installed on a server, and a server
@@ -122,14 +122,14 @@ each command gives.
 ## Installing
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer) for Minecraft
-   26.2.
-2. Install [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2.
+   26.3.
+2. Install [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3.
 3. Drop `HELM` and Fabric API into the `mods` folder of that instance.
 
 ## Building
 
 The build produces `HELM<version>-<minecraft version>.jar`, for example
-`HELM0.1.2-26.2.jar`, and copies it to the repository root.
+`HELM0.1.2-26.3.jar`, and copies it to the repository root.
 
 | Platform | Command |
 | --- | --- |

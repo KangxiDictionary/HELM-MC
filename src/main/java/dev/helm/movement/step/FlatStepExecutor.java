@@ -13,6 +13,7 @@ import dev.helm.aim.BlockReach;
 import dev.helm.control.Control;
 import dev.helm.movement.MoveState;
 import dev.helm.movement.MoveTick;
+import dev.helm.movement.Scaffolds;
 import dev.helm.pathfinding.world.block.BlockShapes;
 import dev.helm.pathfinding.world.block.Climbable;
 import dev.helm.pathfinding.world.block.Hazards;
@@ -240,6 +241,8 @@ public final class FlatStepExecutor implements StepExecutor {
             tick.intent().aimedAt(backToFace, true);
         }
         if (lookingAt(context, against)) {
+            Scaffolds.placed(step.toX(), step.toY() - 1, step.toZ(),
+                    dev.helm.tools.ThrowawayChooser.currentBlock());
             tick.press(Control.USE);
         } else if (BlockReach.current(context.player()).near(tick.intent().aim())) {
             tick.press(Control.ATTACK);

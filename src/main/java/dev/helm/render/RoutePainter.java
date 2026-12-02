@@ -1,7 +1,5 @@
 package dev.helm.render;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.world.phys.AABB;
 import dev.helm.movement.Route;
 import dev.helm.movement.step.PlanStep;
@@ -17,41 +15,33 @@ public final class RoutePainter {
     private static final int FADE_FAR = 20;
     private static final int BEHIND_STEPS = 3;
 
-    private final StagedVertexBuffer buffer;
     private final PathSettings settings;
     private int first;
 
-    public RoutePainter(StagedVertexBuffer buffer, PathSettings settings) {
-        this.buffer = buffer;
+    public RoutePainter(PathSettings settings) {
         this.settings = settings;
     }
 
-    public void paint(PoseStack pose, Route route, int fromStep, LineColour colour,
+    public void paint(LineBatch batch, Route route, int fromStep, LineColour colour,
                       ViewOffset view) {
         if (!settings.renderPath() || route.steps().isEmpty()) {
             return;
         }
         first = Math.max(fromStep - BEHIND_STEPS, 0);
-        LineBatch batch = new LineBatch(buffer, pose,
-                RouteRenderTypes.forPath(settings.pathIgnoreDepth()))
-                .width((float) settings.lineWidth());
+        batch.width((float) settings.lineWidth());
         drawRoute(batch, route, colour, view);
-        batch.flush();
     }
 
-    public void paintBlocks(PoseStack pose, java.util.Set<int[]> blocks, LineColour colour,
+    public void paintBlocks(LineBatch batch, java.util.Set<int[]> blocks, LineColour colour,
                             ViewOffset view) {
         if (blocks.isEmpty()) {
             return;
         }
-        LineBatch batch = new LineBatch(buffer, pose,
-                RouteRenderTypes.forPath(settings.blocksIgnoreDepth()))
-                .colour(colour.red(), colour.green(), colour.blue(), LINE_ALPHA)
+        batch.colour(colour.red(), colour.green(), colour.blue(), LINE_ALPHA)
                 .width((float) settings.lineWidth());
         for (int[] position : blocks) {
             batch.box(viewed(outlineAt(position), view).inflate(BOX_EXPAND));
         }
-        batch.flush();
     }
 
     private void drawRoute(LineBatch batch, Route route, LineColour colour, ViewOffset view) {

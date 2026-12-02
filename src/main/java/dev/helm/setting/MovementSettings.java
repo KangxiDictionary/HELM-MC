@@ -51,6 +51,7 @@ public final class MovementSettings extends SettingSection {
     public static final String PLACE_SPEED = "movement.rightClickSpeed";
     public static final String ALLOW_SPRINT = "movement.allowSprint";
     public static final String PLACEMENT_BLOCKS = "movement.placementBlocks";
+    public static final String PLACEMENT_ANY_BLOCK = "movement.placementAnyBlock";
 
     public MovementSettings() {
         flag(ALLOW_BREAK, "Allow breaking", "Blocks in the way may be mined.", true);
@@ -139,6 +140,10 @@ public final class MovementSettings extends SettingSection {
                 "Blocks HELM may place when a path needs one, such as bridging, "
                         + "pillaring or a failed parkour jump. Earlier blocks are preferred.",
                 "minecraft:dirt, minecraft:cobblestone, minecraft:netherrack, minecraft:stone");
+        flag(PLACEMENT_ANY_BLOCK, "Place any block",
+                "Spend any block in the hotbar when the placement list holds nothing, instead "
+                        + "of refusing to bridge or pillar. Blocks the running task is after "
+                        + "are never spent either way.", false);
     }
 
     public boolean allowBreak() {
@@ -315,6 +320,10 @@ public final class MovementSettings extends SettingSection {
 
     public boolean sprintAllowed() {
         return on(ALLOW_SPRINT);
+    }
+
+    public boolean placementAnyBlock() {
+        return on(PLACEMENT_ANY_BLOCK);
     }
 
     public List<Block> placementBlocks() {

@@ -31,7 +31,7 @@ public abstract class MixinClientPacketListener {
     @Inject(method = "handleLevelChunkWithLight", at = @At("RETURN"))
     private void helmRememberChunk(ClientboundLevelChunkWithLightPacket packet,
                                    CallbackInfo callback) {
-        remember(packet.getX(), packet.getZ());
+        remember(packet.x(), packet.z());
     }
 
     @Inject(method = "handleForgetLevelChunk", at = @At("HEAD"))

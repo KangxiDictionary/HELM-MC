@@ -23,6 +23,7 @@ import dev.helm.mine.shaft.OverheadFinder;
 import dev.helm.mine.shaft.OverheadMiner;
 import dev.helm.mine.shaft.OverheadSpot;
 import dev.helm.mine.target.TargetFilter;
+import dev.helm.movement.Scaffolds;
 import dev.helm.navigate.NavigatorAgent;
 import dev.helm.navigate.Objective;
 import dev.helm.navigate.Pilot;
@@ -31,6 +32,7 @@ import dev.helm.pathfinding.search.SearchJob;
 import dev.helm.pathfinding.world.BlockView;
 import dev.helm.pathfinding.world.block.WorkCosts;
 import dev.helm.setting.ClientNotice;
+import dev.helm.tools.PlacementPolicy;
 import dev.helm.setting.MiningSettings;
 import dev.helm.setting.Settings;
 
@@ -83,8 +85,15 @@ public final class MineTask {
         FarmTask.instance().stop();
         dev.helm.follow.FollowTask.instance().stop();
         dev.helm.attack.AttackTask.instance().stop();
+        PlacementPolicy.clear();
+        PlacementPolicy.exclude(filter.blocks());
+        Scaffolds.begin("mine");
         job = new MineJob(filter, wanted, rawRequest);
         Trace.instance().barrier("mine");
+        if (!dev.helm.tools.ThrowawayChooser.available()) {
+            Trace.instance().event("mine", "nothing allowed to place is carried, routes will not"
+                    + " bridge or pillar");
+        }
         Trace.instance().event("mine", "mining " + filter.describe()
                 + (wanted > 0 ? " until " + wanted + " are carried" : " with no limit"));
         job.beginSweep(Minecraft.getInstance().level, player.blockPosition(),
@@ -92,6 +101,7 @@ public final class MineTask {
     }
 
     public void stop() {
+        released();
         job = null;
         overhead = null;
         settling = 0;
@@ -240,7 +250,9 @@ public final class MineTask {
         if (pos.getY() < feet.getY()) {
             return false;
         }
-        if (world.stateAt(pos.getX(), pos.getY(), pos.getZ()).getBlock() instanceof AirBlock) {
+        var live = player.level().getBlockState(pos);
+        if (live.isAir()
+                || world.stateAt(pos.getX(), pos.getY(), pos.getZ()).getBlock() instanceof AirBlock) {
             return false;
         }
         return !work.avoidBreaking(pos.getX(), pos.getY(), pos.getZ(),
@@ -349,6 +361,7 @@ public final class MineTask {
     }
 
     private void giveUp(MineJob current) {
+        released();
         release();
         overhead = null;
         settling = 0;
@@ -361,6 +374,11 @@ public final class MineTask {
         Pilot pilot = pilot();
         pilot.halt();
         pilot.forgetObjective();
+    }
+
+    private void released() {
+        PlacementPolicy.clear();
+        Scaffolds.end("mine");
     }
 
     private static Pilot pilot() {
