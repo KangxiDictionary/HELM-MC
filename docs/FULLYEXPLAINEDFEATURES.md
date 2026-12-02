@@ -1240,11 +1240,14 @@ it falls back to walking when the block is out of reach or would release somethi
 Turning it off makes `$mine oak_log` approach each log from the side, the same way
 as anything else.
 
-A block high in a tree is reached by walking to its column and working up from the
-lowest spot that can be stood on, not by asking for a spot in mid air directly under
-it. The latter is only reachable by placing a block, so a trunk whose lower half has
-already been mined out would otherwise look unreachable and the job would mark it
-unreachable and move on without ever swinging.
+A block hanging in the air is not given a diagrammed standing spot either. The job
+accepts any standpoint within reach of it, in any direction, and the miner swings at
+whatever is already in reach every tick instead of waiting for a route to finish.
+A log stuck in a canopy is therefore worked from a branch, a leaf or a ledge; if the
+block itself is hidden, the first thing in the way is broken instead, so leaves and
+stone are peeled back a layer at a time. The old spots directly below or inside the
+block could not be reached at all once the vein under them was gone, which is what
+made a mined-out trunk look unreachable.
 
 ### Pillaring to reach
 

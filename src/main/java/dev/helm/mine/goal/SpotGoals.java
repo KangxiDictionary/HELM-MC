@@ -34,10 +34,10 @@ public final class SpotGoals {
             if (twiceDown && shaftPossible) {
                 return new ShaftSpotGoal(pos.getX(), pos.getY(), pos.getZ());
             }
-            return new ColumnBelowGoal(pos.getX(), pos.getY(), pos.getZ());
+            return new ReachGoal(pos.getX(), pos.getY(), pos.getZ());
         }
         if (upward) {
-            return new BlockGoal(pos.getX(), pos.getY(), pos.getZ());
+            return new ReachGoal(pos.getX(), pos.getY(), pos.getZ());
         }
         if (twiceDown && shaftPossible) {
             return new BelowSpotGoal(pos.getX(), pos.getY() - 1, pos.getZ());

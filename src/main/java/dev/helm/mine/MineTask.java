@@ -148,6 +148,9 @@ public final class MineTask {
         if (breakOverhead(current, world, work, settings, player)) {
             return;
         }
+        if (mineInReach(current, settings, player)) {
+            return;
+        }
         if (pilot.isWalking()) {
             dropStaleRoute(pilot, current, settings);
             return;
@@ -203,6 +206,19 @@ public final class MineTask {
             return;
         }
         pilot().await(search, new Objective(goal, "the next " + current.filter().describe()));
+    }
+
+    private boolean mineInReach(MineJob current, MiningSettings settings, LocalPlayer player) {
+        Pilot pilot = pilot();
+        if (!dev.helm.mine.shaft.ReachMiner.work(pilot, current.known(), player,
+                Settings.holder().look())) {
+            return false;
+        }
+        pilot.stopWalking();
+        pilot.holdStill();
+        Trace.instance().repeat("mine-reach", "mine", "mining a wanted block already in"
+                + " reach without walking to it");
+        return true;
     }
 
     private boolean breakOverhead(MineJob current, BlockView world, WorkCosts work,
