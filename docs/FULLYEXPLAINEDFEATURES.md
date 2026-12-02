@@ -1240,6 +1240,12 @@ it falls back to walking when the block is out of reach or would release somethi
 Turning it off makes `$mine oak_log` approach each log from the side, the same way
 as anything else.
 
+A block high in a tree is reached by walking to its column and working up from the
+lowest spot that can be stood on, not by asking for a spot in mid air directly under
+it. The latter is only reachable by placing a block, so a trunk whose lower half has
+already been mined out would otherwise look unreachable and the job would mark it
+unreachable and move on without ever swinging.
+
 ### Pillaring to reach
 
 Reach runs out before a tall trunk does. A block roughly four and a half blocks above
