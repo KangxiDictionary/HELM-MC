@@ -78,6 +78,9 @@ public final class StateVerdicts {
         if (block instanceof AirBlock) {
             return Ternary.YES;
         }
+        if (block == Blocks.LEAF_LITTER) {
+            return Ternary.YES;
+        }
         if (Passability.neverWalk(block)) {
             return Ternary.NO;
         }
@@ -100,6 +103,9 @@ public final class StateVerdicts {
 
     private static Ternary onTopOf(BlockState state) {
         Block block = state.getBlock();
+        if (block == Blocks.LEAF_LITTER) {
+            return Ternary.YES;
+        }
         if (BlockShapes.fullCube(state)) {
             if (block == Blocks.MAGMA_BLOCK) {
                 return Ternary.MAYBE;
@@ -133,6 +139,9 @@ public final class StateVerdicts {
 
     private static Ternary passableOf(BlockState state) {
         if (state.getBlock() instanceof AirBlock) {
+            return Ternary.YES;
+        }
+        if (state.getBlock() == Blocks.LEAF_LITTER) {
             return Ternary.YES;
         }
         if (Passability.neverFullyPass(state.getBlock()) || LiquidRules.any(state)) {

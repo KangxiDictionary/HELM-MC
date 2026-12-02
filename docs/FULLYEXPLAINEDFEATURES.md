@@ -1261,7 +1261,14 @@ and retrying it used to fill the log with "already at the goal" for as long as t
 job ran.
 
 The job accepts any standpoint within reach of a target, in any direction, and a
-block that is already within reach is mined without walking to it. Only blocks the
+block that is already within reach is mined without walking to it - but only while
+the player is not walking a route, and only once the crosshair has actually settled
+on the block. A route is never interrupted to turn and mine, and the swing is never
+sent early while the head is still turning, which is what used to dig whatever the
+crosshair swept over on the way.
+
+Leaf litter is walked over like a carpet rather than mined. It was classified as a
+solid block, so routes treated it as an obstacle and broke it on the way past. Only blocks the
 crosshair actually lands on are struck while walking, so passing a target never
 turns into digging the ground around it. When the player is standing still, leaves
 and vines in front of a target are cleared to uncover it, which is what a log in a

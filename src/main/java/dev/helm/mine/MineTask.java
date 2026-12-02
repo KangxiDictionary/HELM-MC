@@ -168,14 +168,6 @@ public final class MineTask {
         }
         current.prune(world, work, settings, feet, drops);
 
-        if (breakOverhead(current, world, work, settings, player)) {
-            stalled = 0;
-            return;
-        }
-        if (mineInReach(current, settings, player)) {
-            stalled = 0;
-            return;
-        }
         if (pilot.isWalking()) {
             dropStaleRoute(pilot, current, settings);
             return;
@@ -190,6 +182,14 @@ public final class MineTask {
             return;
         }
         awaiting = 0;
+        if (breakOverhead(current, world, work, settings, player)) {
+            stalled = 0;
+            return;
+        }
+        if (mineInReach(current, settings, player)) {
+            stalled = 0;
+            return;
+        }
         if (current.committed(world).isEmpty() && dropsLanding(current, level, settings)) {
             pilot().holdStill();
             return;

@@ -79,7 +79,9 @@ public final class ReachMiner {
     }
 
     /**
-     * Aims at the block and swings only when the crosshair lands on that same block.
+     * Aims at the block and does not swing until the crosshair actually rests on it. The
+     * player keeps standing while the head turns, which is what stops the old behaviour of
+     * swinging at whatever happened to be under the crosshair during the turn.
      */
     private static boolean strikeTarget(Pilot pilot, LocalPlayer player, BlockPos block,
                                         LookSettings look) {
@@ -89,12 +91,20 @@ public final class ReachMiner {
         }
         ToolChooser.forBlock(block);
         LookController.instance().aimAt(aim, true);
-        BlockHitResult hit = BlockReach.firstHit(player, aim, look.blockReachDistance(), false);
-        if (hit == null || !hit.getBlockPos().equals(block)) {
-            return false;
+        if (!crosshairOn(player, block, look)) {
+            return true;
         }
         pilot.controls().set(Control.ATTACK, true);
         return true;
+    }
+
+    private static boolean crosshairOn(LocalPlayer player, BlockPos block, LookSettings look) {
+        Aim held = LookController.instance().effective();
+        if (held == null) {
+            return false;
+        }
+        BlockHitResult hit = BlockReach.firstHit(player, held, look.blockReachDistance(), false);
+        return hit != null && hit.getBlockPos().equals(block);
     }
 
     private static BlockPos leavesInTheWay(LocalPlayer player, BlockPos target,
