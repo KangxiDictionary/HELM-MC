@@ -11,6 +11,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import dev.helm.aim.Aim;
 import dev.helm.aim.BlockDistance;
+import dev.helm.diag.Trace;
 import dev.helm.aim.BlockReach;
 import dev.helm.aim.LookController;
 import dev.helm.control.Control;
@@ -27,6 +28,11 @@ import dev.helm.tools.ToolChooser;
  * looks at what is already in reach and swings at it instead of insisting on the route. When
  * the block itself is hidden, the first thing in the way is broken instead, which is what
  * lets a target behind leaves or stone be worked at layer by layer.</p>
+ *
+ * <p>The swing is sent whenever the ray toward the target lands on anything solid, not only
+ * when it lands exactly on the target. The head catches up a tick or two behind the aim, and
+ * waiting for a perfect hit meant standing still with nothing happening; swinging at the face
+ * in front always makes progress.</p>
  */
 public final class ReachMiner {
 
@@ -60,10 +66,14 @@ public final class ReachMiner {
                 return true;
             }
             BlockPos obstruction = obstruction(player, target, look);
-            if (obstruction != null && swing(pilot, player, obstruction, look)) {
+            if (obstruction != null && strike(pilot, player, obstruction, look)) {
                 return true;
             }
         }
+        Trace.instance().repeat("mine-stuck", "mine", "in reach but no swing lands, target "
+                + ready.get(0).getX() + " " + ready.get(0).getY() + " " + ready.get(0).getZ()
+                + " at " + (int) BlockDistance.nearest(player, ready.get(0),
+                        player.isCrouching()) + " blocks");
         return false;
     }
 
@@ -71,38 +81,28 @@ public final class ReachMiner {
                                   LookSettings look) {
         Aim aim = BlockReach.towards(player, block, look, false);
         if (aim == null) {
-            return false;
-        }
-        ToolChooser.forBlock(block);
-        LookController.instance().aimAt(aim, true);
-        if (!onBlock(player, block, look)) {
-            return false;
-        }
-        pilot.controls().set(Control.ATTACK, true);
-        return true;
-    }
-
-    /**
-     * Turns toward a block even when the ray hits something else first, then swings at
-     * whatever is actually in front of the crosshair so the obstruction wears down.
-     */
-    private static boolean swing(Pilot pilot, LocalPlayer player, BlockPos block,
-                                 LookSettings look) {
-        Aim aim = BlockReach.towards(player, block, look, false);
-        if (aim == null) {
             aim = BlockReach.glance(player, block);
         }
         LookController.instance().aimAt(aim, true);
+        return swing(pilot, player, aim, look);
+    }
+
+    /**
+     * Swings at whatever solid block the ray meets, preferring the aimed face. This is what
+     * makes the miner keep working while the rotation is still catching up.
+     */
+    private static boolean swing(Pilot pilot, LocalPlayer player, Aim aim, LookSettings look) {
         BlockHitResult hit = BlockReach.firstHit(player, aim, look.blockReachDistance(), false);
         if (hit == null) {
             return false;
         }
-        BlockState state = player.level().getBlockState(hit.getBlockPos());
+        BlockPos at = hit.getBlockPos();
+        BlockState state = player.level().getBlockState(at);
         if (state.isAir() || !state.getFluidState().isEmpty()
                 || BlockAvoidList.contains(state.getBlock())) {
             return false;
         }
-        ToolChooser.forBlock(hit.getBlockPos());
+        ToolChooser.forBlock(at);
         pilot.controls().set(Control.ATTACK, true);
         return true;
     }
@@ -123,16 +123,5 @@ public final class ReachMiner {
             return null;
         }
         return blocker;
-    }
-
-    private static boolean onBlock(LocalPlayer player, BlockPos block, LookSettings look) {
-        Aim held = LookController.instance().effective();
-        if (held == null) {
-            return false;
-        }
-        var trace = BlockReach.trace(player, held, look, player.isCrouching());
-        return trace != null
-                && trace.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
-                && ((BlockHitResult) trace).getBlockPos().equals(block);
     }
 }

@@ -41,6 +41,8 @@ public final class MineTask {
     private static final long SWEEP_BUDGET_NANOS = 4_000_000L;
     private static final int SETTLE_TICKS = 20;
     private static final int SEARCH_GRACE_TICKS = 120;
+    private static final int STALL_TICKS = 60;
+    private static final double MOVED_SQUARED = 0.25D;
 
     private static final MineTask INSTANCE = new MineTask();
 
@@ -49,6 +51,11 @@ public final class MineTask {
     private BlockPos overhead;
     private int settling;
     private int awaiting;
+    private int stalled;
+    private double lastX;
+    private double lastY;
+    private double lastZ;
+    private boolean haveLast;
 
     private MineTask() {
     }
@@ -106,6 +113,8 @@ public final class MineTask {
         overhead = null;
         settling = 0;
         awaiting = 0;
+        stalled = 0;
+        haveLast = false;
         release();
     }
 
@@ -126,6 +135,20 @@ public final class MineTask {
         WorkCosts work = agent.navigator().work();
         MiningSettings settings = Settings.holder().mining();
         BlockPos feet = player.blockPosition();
+        rememberPosition(player);
+        if (!pilot.isWalking() && !pilot.searching() && stalled > STALL_TICKS) {
+            stalled = 0;
+            BlockPos closest = nearest(current.known(), feet);
+            String live = closest == null ? "none"
+                    : level.getBlockState(closest).getBlock().getName().getString();
+            if (current.forgetClosest(feet)) {
+                Trace.instance().event("mine", "no progress for " + STALL_TICKS
+                        + " ticks, so the closest " + current.filter().describe()
+                        + " at " + (closest == null ? "none" : closest.getX() + " "
+                        + closest.getY() + " " + closest.getZ())
+                        + " (live block " + live + ") is dropped and the next one tried");
+            }
+        }
 
         if (current.enoughCarried(player)) {
             collected(current, player);
@@ -146,9 +169,11 @@ public final class MineTask {
         current.prune(world, work, settings, feet, drops);
 
         if (breakOverhead(current, world, work, settings, player)) {
+            stalled = 0;
             return;
         }
         if (mineInReach(current, settings, player)) {
+            stalled = 0;
             return;
         }
         if (pilot.isWalking()) {
@@ -173,6 +198,37 @@ public final class MineTask {
             return;
         }
         headForNext(current, world, work, settings, feet, player, drops);
+    }
+
+    private BlockPos nearest(List<BlockPos> known, BlockPos feet) {
+        BlockPos closest = null;
+        for (BlockPos pos : known) {
+            if (closest == null || pos.distSqr(feet) < closest.distSqr(feet)) {
+                closest = pos;
+            }
+        }
+        return closest;
+    }
+
+    private void rememberPosition(LocalPlayer player) {
+        if (!haveLast) {
+            haveLast = true;
+            lastX = player.getX();
+            lastY = player.getY();
+            lastZ = player.getZ();
+            return;
+        }
+        double dx = player.getX() - lastX;
+        double dy = player.getY() - lastY;
+        double dz = player.getZ() - lastZ;
+        lastX = player.getX();
+        lastY = player.getY();
+        lastZ = player.getZ();
+        if (dx * dx + dy * dy + dz * dz > MOVED_SQUARED) {
+            stalled = 0;
+        } else {
+            stalled++;
+        }
     }
 
     private boolean dropsLanding(MineJob current, ClientLevel level, MiningSettings settings) {

@@ -1246,6 +1246,12 @@ once turned a floating log into a request to stand on top of it. A block with
 air underneath and no known target above or below now counts as hanging and gets
 the reach goal instead.
 
+If a job spends three seconds at a spot without breaking anything or moving, the
+closest target is dropped instead of being retried forever. A target that cannot
+be swung at from where the player stands is worth less than the rest of the job,
+and retrying it used to fill the log with "already at the goal" for as long as the
+job ran.
+
 A block hanging in the air is not given a diagrammed standing spot either. The job
 accepts any standpoint within reach of it, in any direction, and the miner swings at
 whatever is already in reach every tick instead of waiting for a route to finish.
