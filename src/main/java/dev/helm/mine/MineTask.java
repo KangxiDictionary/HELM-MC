@@ -267,7 +267,7 @@ public final class MineTask {
     private boolean mineInReach(MineJob current, MiningSettings settings, LocalPlayer player) {
         Pilot pilot = pilot();
         if (!dev.helm.mine.shaft.ReachMiner.work(pilot, current.known(), player,
-                Settings.holder().look())) {
+                Settings.holder().look(), !pilot.isWalking())) {
             return false;
         }
         pilot.stopWalking();

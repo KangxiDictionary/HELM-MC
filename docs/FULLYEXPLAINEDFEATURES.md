@@ -1260,12 +1260,13 @@ be swung at from where the player stands is worth less than the rest of the job,
 and retrying it used to fill the log with "already at the goal" for as long as the
 job ran.
 
-A block hanging in the air is not given a diagrammed standing spot either. The job
-accepts any standpoint within reach of it, in any direction, and the miner swings at
-whatever is already in reach every tick instead of waiting for a route to finish.
-A log stuck in a canopy is therefore worked from a branch, a leaf or a ledge; if the
-block itself is hidden, the first thing in the way is broken instead, so leaves and
-stone are peeled back a layer at a time. The old spots directly below or inside the
+The job accepts any standpoint within reach of a target, in any direction, and a
+block that is already within reach is mined without walking to it. Only blocks the
+crosshair actually lands on are struck while walking, so passing a target never
+turns into digging the ground around it. When the player is standing still, leaves
+and vines in front of a target are cleared to uncover it, which is what a log in a
+canopy looks like from the ground; ordinary terrain is left for the route to deal
+with. The old spots directly below or inside the
 block could not be reached at all once the vein under them was gone, which is what
 made a mined-out trunk look unreachable.
 
